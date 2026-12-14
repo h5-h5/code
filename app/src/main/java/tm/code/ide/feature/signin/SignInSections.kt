@@ -30,21 +30,22 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import tm.code.ide.R
 import tm.code.ide.ui.components.ExpressivePrimaryButton
 import tm.code.ide.ui.components.ExpressiveShapeBadge
-import tm.code.ide.ui.theme.CodeMonoFontFamily
+import tm.code.ide.ui.theme.CodeMonoDeviceCode
 import tm.code.ide.ui.theme.LocalCodeSemanticColors
 
+@Immutable
 private data class SignInFeature(
     @StringRes val textRes: Int,
     val badgeContainer: Color,
@@ -87,10 +88,12 @@ internal fun SignInHeader() {
 @Composable
 internal fun WelcomeSection(onContinue: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val features = listOf(
-        SignInFeature(R.string.signin_feature_no_pc, colors.primaryContainer, colors.onPrimaryContainer),
-        SignInFeature(R.string.signin_feature_cloud_apk, colors.secondaryContainer, colors.onSecondaryContainer)
-    )
+    val features = remember(colors) {
+        listOf(
+            SignInFeature(R.string.signin_feature_no_pc, colors.primaryContainer, colors.onPrimaryContainer),
+            SignInFeature(R.string.signin_feature_cloud_apk, colors.secondaryContainer, colors.onSecondaryContainer)
+        )
+    }
     val itemColors = ListItemDefaults.segmentedColors(
         containerColor = colors.surfaceContainer,
         contentColor = colors.onSurface,
@@ -200,10 +203,7 @@ internal fun DeviceCodeSection(
                     ) {
                         Text(
                             text = userCode,
-                            fontFamily = CodeMonoFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp,
-                            letterSpacing = 3.sp,
+                            style = CodeMonoDeviceCode,
                             color = colors.onSurface
                         )
                         FilledTonalToggleButton(

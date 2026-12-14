@@ -39,7 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tm.code.ide.R
 import tm.code.ide.ui.components.ExpressivePrimaryButton
-import tm.code.ide.ui.theme.CodeMonoFontFamily
+import tm.code.ide.ui.theme.CodeMonoBodyLarge
 
 @Composable
 internal fun NewProjectSheet(
@@ -171,14 +171,13 @@ private fun TonalInputField(
     mono: Boolean
 ) {
     val colors = MaterialTheme.colorScheme
-    val baseStyle = MaterialTheme.typography.bodyLarge
 
     TextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
         label = { Text(text = label, style = MaterialTheme.typography.labelMedium) },
-        textStyle = if (mono) baseStyle.copy(fontFamily = CodeMonoFontFamily) else baseStyle,
+        textStyle = if (mono) CodeMonoBodyLarge else MaterialTheme.typography.bodyLarge,
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
         colors = TextFieldDefaults.colors(

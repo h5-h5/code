@@ -17,10 +17,12 @@ val CodeShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp)
 )
 
+private val DefaultCodeSemanticColors = CodeSemanticColors()
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CodeTheme(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalCodeSemanticColors provides CodeSemanticColors()) {
+    CompositionLocalProvider(LocalCodeSemanticColors provides DefaultCodeSemanticColors) {
         MaterialExpressiveTheme(
             colorScheme = CodeDarkColorScheme,
             motionScheme = MotionScheme.expressive(),

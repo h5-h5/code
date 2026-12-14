@@ -18,7 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.IntOffset
 import tm.code.ide.feature.projects.ProjectsScreen
@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun CodeApp() {
-    var destination by remember { mutableStateOf(AppDestination.SignIn) }
+    var destination by rememberSaveable { mutableStateOf(AppDestination.SignIn) }
     val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 

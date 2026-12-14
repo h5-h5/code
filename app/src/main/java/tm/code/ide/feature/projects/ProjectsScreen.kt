@@ -2,7 +2,6 @@
 
 package tm.code.ide.feature.projects
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -34,9 +34,13 @@ import tm.code.ide.R
 fun ProjectsScreen(onOpenProject: (ProjectItem) -> Unit = {}) {
     val colors = MaterialTheme.colorScheme
     val justCreatedMeta = stringResource(R.string.new_project_just_created)
+    val rowColors = ListItemDefaults.segmentedColors(
+        containerColor = colors.surfaceContainer,
+        contentColor = colors.onSurface
+    )
     var projects by remember { mutableStateOf(SampleProjects) }
-    var query by remember { mutableStateOf("") }
-    var showNewSheet by remember { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var showNewSheet by rememberSaveable { mutableStateOf(false) }
 
     val filtered = remember(projects, query) {
         val term = query.trim()
@@ -79,11 +83,11 @@ fun ProjectsScreen(onOpenProject: (ProjectItem) -> Unit = {}) {
                 .padding(innerPadding),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 104.dp)
         ) {
-            item(key = "header") {
+            item(key = "header", contentType = "header") {
                 ProjectsHeader(modifier = Modifier.padding(bottom = 16.dp))
             }
 
-            item(key = "search") {
+            item(key = "search", contentType = "search") {
                 ProjectSearchField(
                     query = query,
                     onQueryChange = { query = it },
@@ -92,7 +96,7 @@ fun ProjectsScreen(onOpenProject: (ProjectItem) -> Unit = {}) {
             }
 
             if (filtered.isEmpty()) {
-                item(key = "empty") {
+                item(key = "empty", contentType = "empty") {
                     Surface(
                         shape = MaterialTheme.shapes.large,
                         color = colors.surfaceContainer,
@@ -109,20 +113,19 @@ fun ProjectsScreen(onOpenProject: (ProjectItem) -> Unit = {}) {
             } else {
                 itemsIndexed(
                     items = filtered,
-                    key = { _, item -> item.id }
+                    key = { _, item -> item.id },
+                    contentType = { _, _ -> "project" }
                 ) { index, project ->
-                    Box(
+                    ProjectListRow(
+                        project = project,
+                        index = index,
+                        count = filtered.size,
+                        colors = rowColors,
+                        onClick = { onOpenProject(project) },
                         modifier = Modifier.padding(
                             bottom = if (index < filtered.lastIndex) ListItemDefaults.SegmentedGap else 0.dp
                         )
-                    ) {
-                        ProjectListRow(
-                            project = project,
-                            index = index,
-                            count = filtered.size,
-                            onClick = { onOpenProject(project) }
-                        )
-                    }
+                    )
                 }
             }
         }

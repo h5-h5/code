@@ -19,7 +19,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
@@ -32,8 +32,8 @@ private enum class SignInStep {
 
 @Composable
 fun SignInScreen(onSignedIn: () -> Unit) {
-    var step by remember { mutableStateOf(SignInStep.Welcome) }
-    var copied by remember { mutableStateOf(false) }
+    var step by rememberSaveable { mutableStateOf(SignInStep.Welcome) }
+    var copied by rememberSaveable { mutableStateOf(false) }
     val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 

@@ -90,3 +90,24 @@ val CodeTypography = Typography(
     labelMedium = bodyStyle(12.sp, 16.sp, FontWeight.Medium),
     labelMediumEmphasized = bodyStyle(12.sp, 16.sp, FontWeight.SemiBold)
 )
+
+val CodeMonoBodyLarge = TextStyle(
+    fontFamily = CodeMonoFontFamily,
+    fontWeight = FontWeight.Normal,
+    fontSize = 15.sp,
+    lineHeight = 22.sp
+)
+
+val CodeMonoBodyMedium = TextStyle(
+    fontFamily = CodeMonoFontFamily,
+    fontWeight = FontWeight.Normal,
+    fontSize = 13.sp,
+    lineHeight = 19.sp
+)
+
+val CodeMonoDeviceCode = TextStyle(
+    fontFamily = CodeMonoFontFamily,
+    fontWeight = FontWeight.Bold,
+    fontSize = 22.sp,
+    letterSpacing = 3.sp
+)

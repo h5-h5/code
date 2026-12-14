@@ -15,6 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tm.code.ide.R
-import tm.code.ide.ui.theme.CodeMonoFontFamily
+import tm.code.ide.ui.theme.CodeMonoBodyMedium
 import tm.code.ide.ui.theme.LocalCodeSemanticColors
 
 @Composable
@@ -118,32 +119,31 @@ internal fun ProjectListRow(
     project: ProjectItem,
     index: Int,
     count: Int,
-    onClick: () -> Unit
+    colors: ListItemColors,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val colors = MaterialTheme.colorScheme
-    val itemColors = ListItemDefaults.segmentedColors(
-        containerColor = colors.surfaceContainer,
-        contentColor = colors.onSurface
-    )
+    val scheme = MaterialTheme.colorScheme
 
     SegmentedListItem(
         onClick = onClick,
         shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
-        colors = itemColors,
+        colors = colors,
+        modifier = modifier,
         leadingContent = { ProjectMonogramBadge(project) },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = project.packageName,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = CodeMonoFontFamily),
-                    color = colors.onSurfaceVariant,
+                    style = CodeMonoBodyMedium,
+                    color = scheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = project.meta,
                     style = MaterialTheme.typography.labelMedium,
-                    color = colors.outline,
+                    color = scheme.outline,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
