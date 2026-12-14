@@ -16,6 +16,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.ViewCompat
@@ -47,9 +49,16 @@ fun EditorScreen(
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val view = LocalView.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val restoreIme = remember { booleanArrayOf(false) }
+
+    val isDrawerClosed by remember { derivedStateOf { drawerState.isClosed } }
+    val drawerGesturesEnabled by remember { derivedStateOf { drawerState.isOpen } }
+    val editorTouchEnabled by remember {
+        derivedStateOf { drawerState.isClosed && drawerState.targetValue == DrawerValue.Closed }
+    }
 
     var projectFiles by remember(projectId) { mutableStateOf<List<EditorTabFile>>(emptyList()) }
     var openPaths by remember(projectId) { mutableStateOf<List<String>>(emptyList()) }
@@ -61,25 +70,38 @@ fun EditorScreen(
         mutableStateOf("app/src/main/java/${packageName.replace('.', '/')}")
     }
     val buffers = remember(projectId) { mutableMapOf<String, String>() }
+    var loadedFile by remember(projectId) { mutableStateOf<EditorTabFile?>(null) }
     val editorHolder = remember { arrayOfNulls<CodeEditor>(1) }
     var selectedIndex by rememberSaveable(projectId) { mutableIntStateOf(0) }
     var canUndo by remember { mutableStateOf(false) }
     var canRedo by remember { mutableStateOf(false) }
 
     LaunchedEffect(projectId) {
-        val loaded = withContext(Dispatchers.IO) { projectStore.loadWorkspace(projectId) }
+        buffers.clear()
+        loadedFile = null
+        val (loaded, initialTabs, initialActive) = withContext(Dispatchers.IO) {
+            TextMateSetup.ensureInitialized(context)
+            val workspace = projectStore.loadWorkspace(projectId)
+            val mainPath = workspace.files.firstOrNull { it.title == "MainActivity.kt" }?.path
+            val settingsPath = workspace.files.firstOrNull { it.path == "build-settings.properties" }?.path
+            val tabs = listOfNotNull(mainPath, settingsPath).ifEmpty {
+                workspace.files.take(1).map { it.path }
+            }
+            val firstFile = tabs.firstOrNull()?.let { path ->
+                workspace.files.firstOrNull { it.path == path }?.copy(
+                    content = projectStore.readFile(projectId, path)
+                )
+            }
+            Triple(workspace, tabs, firstFile)
+        }
         projectFiles = loaded.files
         extraDirs = loaded.directories
-        buffers.clear()
-        loaded.files.forEach { file -> buffers[file.path] = file.content }
-
-        val mainPath = loaded.files.firstOrNull { it.title == "MainActivity.kt" }?.path
-        val settingsPath = loaded.files.firstOrNull { it.path == "build-settings.properties" }?.path
-        val initialTabs = listOfNotNull(mainPath, settingsPath).ifEmpty {
-            loaded.files.take(1).map { it.path }
-        }
         openPaths = initialTabs
         selectedIndex = 0
+        if (initialActive != null) {
+            buffers[initialActive.path] = initialActive.content
+            loadedFile = initialActive
+        }
     }
 
     val openTabs = remember(projectFiles, openPaths) {
@@ -96,8 +118,24 @@ fun EditorScreen(
         buildVisibleTree(projectFiles, expandedDirs, extraDirs)
     }
 
+    LaunchedEffect(projectId, activeFile?.path) {
+        val target = activeFile ?: return@LaunchedEffect
+        val cached = buffers[target.path]
+        if (cached != null) {
+            if (loadedFile?.path != target.path) {
+                loadedFile = target.copy(content = cached)
+            }
+        } else {
+            val content = withContext(Dispatchers.IO) {
+                projectStore.readFile(projectId, target.path)
+            }
+            buffers[target.path] = content
+            loadedFile = target.copy(content = content)
+        }
+    }
+
     fun captureDirtyBuffer(): Pair<String, String>? {
-        val current = activeFile ?: return null
+        val current = loadedFile ?: return null
         val text = editorHolder[0]?.text?.toString() ?: return null
         if (buffers[current.path] == text) return null
         buffers[current.path] = text
@@ -106,15 +144,13 @@ fun EditorScreen(
 
     fun persistCurrentBuffer() {
         val (path, text) = captureDirtyBuffer() ?: return
-        scope.launch(Dispatchers.IO) {
-            projectStore.saveFile(projectId, path, text)
-        }
+        projectStore.saveFileAsync(projectId, path, text)
     }
 
-    DisposableEffect(projectId, activeFile?.path) {
+    DisposableEffect(projectId, loadedFile?.path) {
         onDispose {
             val (path, text) = captureDirtyBuffer() ?: return@onDispose
-            projectStore.saveFile(projectId, path, text)
+            projectStore.saveFileAsync(projectId, path, text)
         }
     }
 
@@ -129,8 +165,8 @@ fun EditorScreen(
         scope.launch { drawerState.open() }
     }
 
-    LaunchedEffect(drawerState.isClosed) {
-        if (drawerState.isClosed && restoreIme[0]) {
+    LaunchedEffect(isDrawerClosed) {
+        if (isDrawerClosed && restoreIme[0]) {
             restoreIme[0] = false
             editorHolder[0]?.let { editor ->
                 editor.post {
@@ -176,7 +212,7 @@ fun EditorScreen(
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = drawerState.isOpen,
+        gesturesEnabled = drawerGesturesEnabled,
         drawerContent = {
             EditorFileDrawerSheet(
                 projectName = projectName,
@@ -201,9 +237,7 @@ fun EditorScreen(
                         val ancestors = ancestorDirectories(created.path)
                         extraDirs = extraDirs + ancestors
                         expandedDirs = expandedDirs + ancestors
-                        scope.launch(Dispatchers.IO) {
-                            projectStore.saveFile(projectId, created.path, created.content)
-                        }
+                        projectStore.saveFileAsync(projectId, created.path, created.content)
                     }
                     openFile(created.path)
                 },
@@ -270,12 +304,13 @@ fun EditorScreen(
                     .navigationBarsPadding()
                     .imePadding()
             ) {
-                if (activeFile != null) {
+                val displayedFile = loadedFile
+                if (displayedFile != null) {
                     SoraCodeEditor(
-                        fileKey = activeFile.path,
-                        content = buffers[activeFile.path] ?: activeFile.content,
-                        scopeName = activeFile.scopeName,
-                        touchEnabled = drawerState.isClosed && drawerState.targetValue == DrawerValue.Closed,
+                        fileKey = displayedFile.path,
+                        content = buffers[displayedFile.path] ?: displayedFile.content,
+                        scopeName = displayedFile.scopeName,
+                        touchEnabled = editorTouchEnabled,
                         onEditorReady = { editorHolder[0] = it },
                         onHistoryChange = { undo, redo ->
                             canUndo = undo

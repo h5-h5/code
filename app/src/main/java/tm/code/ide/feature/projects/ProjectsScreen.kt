@@ -171,7 +171,7 @@ fun ProjectsScreen(
                     val created = withContext(Dispatchers.IO) {
                         projectStore.createProject(name, packageName, visibility)
                     }
-                    projects = withContext(Dispatchers.IO) { projectStore.listProjects() }
+                    projects = listOf(created) + projects
                     onOpenProject(created)
                 }
             }

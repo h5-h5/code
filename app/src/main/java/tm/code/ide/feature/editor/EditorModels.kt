@@ -17,7 +17,7 @@ data class EditorTabFile(
     val path: String,
     val title: String,
     val scopeName: String?,
-    val content: String
+    val content: String = ""
 )
 
 @Immutable

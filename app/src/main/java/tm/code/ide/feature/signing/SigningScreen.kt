@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,6 +52,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tm.code.ide.R
 import tm.code.ide.ui.theme.LocalCodeSemanticColors
 
@@ -63,6 +67,7 @@ fun SigningScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val colors = MaterialTheme.colorScheme
     val semantic = LocalCodeSemanticColors.current
     val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
@@ -83,7 +88,11 @@ fun SigningScreen(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            pickedFileName = resolveDisplayName(context, uri)
+            scope.launch {
+                pickedFileName = withContext(Dispatchers.IO) {
+                    resolveDisplayName(context, uri)
+                }
+            }
         }
     }
 

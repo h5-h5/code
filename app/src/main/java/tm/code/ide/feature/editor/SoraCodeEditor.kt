@@ -50,6 +50,7 @@ fun SoraCodeEditor(
         ResourcesCompat.getFont(context, R.font.jetbrains_mono) ?: Typeface.MONOSPACE
     }
     val syncing = remember { booleanArrayOf(false) }
+    val lastHistory = remember { booleanArrayOf(false, false) }
     val appliedScope = remember { arrayOf<String?>(UnsetScope) }
 
     val editor = remember(context) {
@@ -71,7 +72,13 @@ fun SoraCodeEditor(
             colorScheme = TextMateColorScheme.create(ThemeRegistry.getInstance())
             subscribeAlways<ContentChangeEvent> {
                 if (!syncing[0]) {
-                    currentHistoryCallback(canUndo(), canRedo())
+                    val undo = canUndo()
+                    val redo = canRedo()
+                    if (undo != lastHistory[0] || redo != lastHistory[1]) {
+                        lastHistory[0] = undo
+                        lastHistory[1] = redo
+                        currentHistoryCallback(undo, redo)
+                    }
                 }
             }
         }
@@ -94,7 +101,11 @@ fun SoraCodeEditor(
         }
         editor.setText(content)
         syncing[0] = false
-        currentHistoryCallback(editor.canUndo(), editor.canRedo())
+        val undo = editor.canUndo()
+        val redo = editor.canRedo()
+        lastHistory[0] = undo
+        lastHistory[1] = redo
+        currentHistoryCallback(undo, redo)
     }
 
     DisposableEffect(editor) {

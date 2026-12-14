@@ -3,6 +3,10 @@ package tm.code.ide.data.workspace
 import android.content.Context
 import java.io.File
 import java.util.Properties
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import tm.code.ide.feature.editor.EditorTabFile
 import tm.code.ide.feature.editor.TextMateSetup
 import tm.code.ide.feature.projects.ProjectBuildStatus
@@ -21,13 +25,15 @@ class LocalProjectStore(context: Context) {
 
     private val appContext = context.applicationContext
     private val rootDir = File(appContext.filesDir, "projects")
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     fun listProjects(): List<ProjectItem> {
         if (!rootDir.exists()) return emptyList()
         val dirs = rootDir.listFiles { file -> file.isDirectory } ?: return emptyList()
         return dirs
-            .sortedByDescending { it.lastModified() }
-            .mapIndexed { index, dir -> readProjectSummary(dir, index) }
+            .map { dir -> dir to dir.lastModified() }
+            .sortedByDescending { it.second }
+            .mapIndexed { index, (dir, _) -> readProjectSummary(dir, index) }
     }
 
     fun createProject(
@@ -71,8 +77,7 @@ class LocalProjectStore(context: Context) {
                         EditorTabFile(
                             path = relativePath,
                             title = child.name,
-                            scopeName = detectScopeName(child.name),
-                            content = child.readText()
+                            scopeName = detectScopeName(child.name)
                         )
                     )
                 }
@@ -86,11 +91,22 @@ class LocalProjectStore(context: Context) {
         )
     }
 
+    fun readFile(projectId: String, relativePath: String): String {
+        val target = resolveSafe(projectId, relativePath) ?: return ""
+        return if (target.isFile) target.readText() else ""
+    }
+
     fun saveFile(projectId: String, relativePath: String, content: String) {
         val target = resolveSafe(projectId, relativePath) ?: return
         target.parentFile?.mkdirs()
         target.writeText(content)
         File(rootDir, projectId).setLastModified(System.currentTimeMillis())
+    }
+
+    fun saveFileAsync(projectId: String, relativePath: String, content: String) {
+        ioScope.launch {
+            saveFile(projectId, relativePath, content)
+        }
     }
 
     fun createFolder(projectId: String, relativePath: String) {
