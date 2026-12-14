@@ -13,7 +13,6 @@
     <string name="signin_open_github">Open GitHub &amp; Authorize</string>
     <string name="projects_title">Projects</string>
     <string name="projects_search_placeholder">Search your projects</string>
-    <string name="projects_section_recent">Recent · %1$d apps</string>
     <string name="projects_empty_search">No matching projects found</string>
     <string name="projects_new_fab">New project</string>
     <string name="projects_status_ready">APK Ready</string>

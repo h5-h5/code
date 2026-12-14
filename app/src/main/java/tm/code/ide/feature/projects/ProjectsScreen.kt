@@ -87,16 +87,7 @@ fun ProjectsScreen(onOpenProject: (ProjectItem) -> Unit = {}) {
                 ProjectSearchField(
                     query = query,
                     onQueryChange = { query = it },
-                    modifier = Modifier.padding(bottom = 20.dp)
-                )
-            }
-
-            item(key = "section_label") {
-                Text(
-                    text = stringResource(R.string.projects_section_recent, filtered.size),
-                    style = MaterialTheme.typography.labelMediumEmphasized,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 10.dp)
+                    modifier = Modifier.padding(bottom = 16.dp)
                 )
             }
 
