@@ -23,6 +23,8 @@ import io.github.rosemoe.sora.widget.getComponent
 import io.github.rosemoe.sora.widget.subscribeAlways
 import tm.code.ide.R
 
+private const val UnsetScope = "__unset__"
+
 @Composable
 fun SoraCodeEditor(
     fileKey: String,
@@ -38,6 +40,7 @@ fun SoraCodeEditor(
         ResourcesCompat.getFont(context, R.font.jetbrains_mono) ?: Typeface.MONOSPACE
     }
     val syncing = remember { booleanArrayOf(false) }
+    val appliedScope = remember { arrayOf<String?>(UnsetScope) }
 
     val editor = remember(context) {
         TextMateSetup.ensureInitialized(context)
@@ -70,12 +73,15 @@ fun SoraCodeEditor(
 
     LaunchedEffect(editor, fileKey, scopeName) {
         syncing[0] = true
-        val language = if (scopeName != null) {
-            TextMateLanguage.create(scopeName, false)
-        } else {
-            EmptyLanguage()
+        if (appliedScope[0] != scopeName) {
+            val language = if (scopeName != null) {
+                TextMateLanguage.create(scopeName, false)
+            } else {
+                EmptyLanguage()
+            }
+            editor.setEditorLanguage(language)
+            appliedScope[0] = scopeName
         }
-        editor.setEditorLanguage(language)
         editor.setText(content)
         syncing[0] = false
         currentHistoryCallback(editor.canUndo(), editor.canRedo())

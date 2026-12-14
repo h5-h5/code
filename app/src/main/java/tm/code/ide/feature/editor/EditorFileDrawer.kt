@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
@@ -30,9 +27,6 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemColors
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,9 +43,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tm.code.ide.R
-import tm.code.ide.ui.theme.CodeMonoBodyLarge
 import tm.code.ide.ui.theme.CodeMonoBodyMedium
 import tm.code.ide.ui.theme.LocalCodeSemanticColors
+
+private val TreeIndentStep = 14.dp
 
 @Composable
 internal fun EditorFileDrawerSheet(
@@ -217,12 +212,6 @@ private fun TreeNodeRow(
 ) {
     val colors = MaterialTheme.colorScheme
     val semantic = LocalCodeSemanticColors.current
-    val indentStep = 14.dp
-    val chevronRotation by animateFloatAsState(
-        targetValue = if (node.isExpanded) 90f else 0f,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "ChevronRotation"
-    )
 
     val (iconRes, iconTint) = when {
         node.isDirectory && node.isExpanded -> R.drawable.ic_folder_open to colors.primary
@@ -243,7 +232,7 @@ private fun TreeNodeRow(
             .height(44.dp)
             .drawBehind {
                 if (node.depth > 0) {
-                    val stepPx = indentStep.toPx()
+                    val stepPx = TreeIndentStep.toPx()
                     val baseOffset = 18.dp.toPx()
                     val strokePx = 1.dp.toPx()
                     for (level in 0 until node.depth) {
@@ -260,17 +249,10 @@ private fun TreeNodeRow(
         icon = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = indentStep * node.depth)
+                modifier = Modifier.padding(start = TreeIndentStep * node.depth)
             ) {
                 if (node.isDirectory) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_chevron_right),
-                        contentDescription = null,
-                        tint = colors.onSurfaceVariant,
-                        modifier = Modifier
-                            .size(16.dp)
-                            .graphicsLayer { rotationZ = chevronRotation }
-                    )
+                    FolderChevron(expanded = node.isExpanded)
                     Spacer(modifier = Modifier.width(2.dp))
                 } else {
                     Spacer(modifier = Modifier.width(18.dp))
@@ -299,70 +281,18 @@ private fun TreeNodeRow(
 }
 
 @Composable
-private fun NewFileDialog(
-    onDismiss: () -> Unit,
-    onCreate: (String) -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    var fileName by remember { mutableStateOf("") }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = colors.surfaceContainerHigh,
-        titleContentColor = colors.onSurface,
-        title = {
-            Text(
-                text = stringResource(R.string.editor_new_file_title),
-                style = MaterialTheme.typography.headlineSmallEmphasized
-            )
-        },
-        text = {
-            TextField(
-                value = fileName,
-                onValueChange = { fileName = it },
-                singleLine = true,
-                textStyle = CodeMonoBodyLarge,
-                placeholder = {
-                    Text(
-                        text = stringResource(R.string.editor_new_file_hint),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                },
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth(),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = colors.surfaceContainerHighest,
-                    unfocusedContainerColor = colors.surfaceContainerHighest,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    focusedTextColor = colors.onSurface,
-                    unfocusedTextColor = colors.onSurface,
-                    cursorColor = colors.primary
-                )
-            )
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                shapes = ButtonDefaults.shapes()
-            ) {
-                Text(
-                    text = stringResource(R.string.editor_cancel),
-                    style = MaterialTheme.typography.labelLargeEmphasized
-                )
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = { onCreate(fileName) },
-                enabled = fileName.isNotBlank(),
-                shapes = ButtonDefaults.shapes()
-            ) {
-                Text(
-                    text = stringResource(R.string.editor_create),
-                    style = MaterialTheme.typography.labelLargeEmphasized
-                )
-            }
-        }
+private fun FolderChevron(expanded: Boolean) {
+    val rotation by animateFloatAsState(
+        targetValue = if (expanded) 90f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "FolderChevron"
+    )
+    Icon(
+        painter = painterResource(R.drawable.ic_chevron_right),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .size(16.dp)
+            .graphicsLayer { rotationZ = rotation }
     )
 }

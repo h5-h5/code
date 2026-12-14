@@ -31,7 +31,7 @@ fun EditorScreen(
     packageName: String,
     onBack: () -> Unit,
     onOpenSigning: () -> Unit = {},
-    onOpenBuild: () -> Unit = {}
+    onBuildAction: (EditorBuildAction) -> Unit = {}
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -53,8 +53,8 @@ fun EditorScreen(
     val buffers = remember(projectName, packageName) {
         projectFiles.associate { it.path to it.content }.toMutableMap()
     }
+    val editorHolder = remember { arrayOfNulls<CodeEditor>(1) }
     var selectedIndex by rememberSaveable(projectName, packageName) { mutableIntStateOf(0) }
-    var editorRef by remember { mutableStateOf<CodeEditor?>(null) }
     var canUndo by remember { mutableStateOf(false) }
     var canRedo by remember { mutableStateOf(false) }
 
@@ -69,7 +69,7 @@ fun EditorScreen(
     }
 
     fun persistCurrentBuffer() {
-        editorRef?.let { editor ->
+        editorHolder[0]?.let { editor ->
             buffers[activeFile.path] = editor.text.toString()
         }
     }
@@ -116,12 +116,7 @@ fun EditorScreen(
                     if (projectFiles.none { it.path == created.path }) {
                         projectFiles = projectFiles + created
                         buffers[created.path] = created.content
-                        val parentDir = created.path.substringBeforeLast('/', "")
-                        if (parentDir.isNotEmpty()) {
-                            val parts = parentDir.split('/')
-                            val ancestors = parts.indices.map { i -> parts.take(i + 1).joinToString("/") }
-                            expandedDirs = expandedDirs + ancestors
-                        }
+                        expandedDirs = expandedDirs + ancestorDirectories(created.path)
                     }
                     openFile(created.path)
                 },
@@ -146,14 +141,14 @@ fun EditorScreen(
                     canRedo = canRedo,
                     onOpenDrawer = { scope.launch { drawerState.open() } },
                     onUndo = {
-                        editorRef?.let { editor ->
+                        editorHolder[0]?.let { editor ->
                             editor.undo()
                             canUndo = editor.canUndo()
                             canRedo = editor.canRedo()
                         }
                     },
                     onRedo = {
-                        editorRef?.let { editor ->
+                        editorHolder[0]?.let { editor ->
                             editor.redo()
                             canUndo = editor.canUndo()
                             canRedo = editor.canRedo()
@@ -179,7 +174,7 @@ fun EditorScreen(
                     fileKey = activeFile.path,
                     content = buffers[activeFile.path] ?: activeFile.content,
                     scopeName = activeFile.scopeName,
-                    onEditorReady = { editorRef = it },
+                    onEditorReady = { editorHolder[0] = it },
                     onHistoryChange = { undo, redo ->
                         canUndo = undo
                         canRedo = redo
@@ -192,10 +187,7 @@ fun EditorScreen(
                     onOpenFiles = { scope.launch { drawerState.open() } },
                     onOpenConfig = { openFile("build-settings.properties") },
                     onOpenSigning = onOpenSigning,
-                    onBuild = onOpenBuild,
-                    onBuildDebug = onOpenBuild,
-                    onBuildRelease = onOpenBuild,
-                    onOpenBuildOutput = onOpenBuild,
+                    onBuildAction = onBuildAction,
                     modifier = Modifier.align(Alignment.BottomCenter)
                 )
             }

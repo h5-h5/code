@@ -2,6 +2,7 @@
 
 package tm.code.ide.feature.editor
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,29 +38,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tm.code.ide.R
 
+private data class BuildMenuOption(
+    @StringRes val labelRes: Int,
+    val action: EditorBuildAction
+)
+
+private val BuildMenuOptions = listOf(
+    BuildMenuOption(R.string.editor_build_debug, EditorBuildAction.Debug),
+    BuildMenuOption(R.string.editor_build_release, EditorBuildAction.Release),
+    BuildMenuOption(R.string.editor_build_output, EditorBuildAction.Output)
+)
+
 @Composable
 internal fun EditorBottomBar(
     isConfigOpen: Boolean,
     onOpenFiles: () -> Unit,
     onOpenConfig: () -> Unit,
     onOpenSigning: () -> Unit,
-    onBuild: () -> Unit,
-    onBuildDebug: () -> Unit,
-    onBuildRelease: () -> Unit,
-    onOpenBuildOutput: () -> Unit,
+    onBuildAction: (EditorBuildAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
-    var menuExpanded by remember { mutableStateOf(false) }
-    val arrowRotation by animateFloatAsState(
-        targetValue = if (menuExpanded) 180f else 0f,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "SplitArrowRotation"
-    )
-    val buildColors = ButtonDefaults.buttonColors(
-        containerColor = colors.primary,
-        contentColor = colors.onPrimary
-    )
 
     Row(
         modifier = modifier
@@ -124,82 +123,77 @@ internal fun EditorBottomBar(
             }
         }
 
-        Box {
-            SplitButtonLayout(
-                leadingButton = {
-                    SplitButtonDefaults.LeadingButton(
-                        onClick = onBuild,
-                        colors = buildColors
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_play_arrow),
-                            contentDescription = null,
-                            modifier = Modifier.size(SplitButtonDefaults.LeadingIconSize)
-                        )
-                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text(
-                            text = stringResource(R.string.editor_build),
-                            style = MaterialTheme.typography.labelLargeEmphasized
-                        )
-                    }
-                },
-                trailingButton = {
-                    SplitButtonDefaults.TrailingButton(
-                        checked = menuExpanded,
-                        onCheckedChange = { menuExpanded = it },
-                        colors = buildColors
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_keyboard_arrow_down),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(SplitButtonDefaults.TrailingIconSize)
-                                .graphicsLayer { rotationZ = arrowRotation }
-                        )
-                    }
-                }
-            )
+        BuildSplitButton(onBuildAction = onBuildAction)
+    }
+}
 
-            DropdownMenu(
-                expanded = menuExpanded,
-                onDismissRequest = { menuExpanded = false },
-                containerColor = colors.surfaceContainerHigh,
-                shape = MaterialTheme.shapes.large
-            ) {
+@Composable
+private fun BuildSplitButton(onBuildAction: (EditorBuildAction) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    var menuExpanded by remember { mutableStateOf(false) }
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (menuExpanded) 180f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "SplitArrowRotation"
+    )
+    val buildColors = ButtonDefaults.buttonColors(
+        containerColor = colors.primary,
+        contentColor = colors.onPrimary
+    )
+
+    Box {
+        SplitButtonLayout(
+            leadingButton = {
+                SplitButtonDefaults.LeadingButton(
+                    onClick = { onBuildAction(EditorBuildAction.Default) },
+                    colors = buildColors
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_play_arrow),
+                        contentDescription = null,
+                        modifier = Modifier.size(SplitButtonDefaults.LeadingIconSize)
+                    )
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Text(
+                        text = stringResource(R.string.editor_build),
+                        style = MaterialTheme.typography.labelLargeEmphasized
+                    )
+                }
+            },
+            trailingButton = {
+                SplitButtonDefaults.TrailingButton(
+                    checked = menuExpanded,
+                    onCheckedChange = { menuExpanded = it },
+                    colors = buildColors
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_keyboard_arrow_down),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(SplitButtonDefaults.TrailingIconSize)
+                            .graphicsLayer { rotationZ = arrowRotation }
+                    )
+                }
+            }
+        )
+
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false },
+            containerColor = colors.surfaceContainerHigh,
+            shape = MaterialTheme.shapes.large
+        ) {
+            BuildMenuOptions.forEach { option ->
                 DropdownMenuItem(
                     text = {
                         Text(
-                            text = stringResource(R.string.editor_build_debug),
+                            text = stringResource(option.labelRes),
                             style = MaterialTheme.typography.bodyMediumEmphasized
                         )
                     },
                     onClick = {
                         menuExpanded = false
-                        onBuildDebug()
-                    }
-                )
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            text = stringResource(R.string.editor_build_release),
-                            style = MaterialTheme.typography.bodyMediumEmphasized
-                        )
-                    },
-                    onClick = {
-                        menuExpanded = false
-                        onBuildRelease()
-                    }
-                )
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            text = stringResource(R.string.editor_build_output),
-                            style = MaterialTheme.typography.bodyMediumEmphasized
-                        )
-                    },
-                    onClick = {
-                        menuExpanded = false
-                        onOpenBuildOutput()
+                        onBuildAction(option.action)
                     }
                 )
             }
