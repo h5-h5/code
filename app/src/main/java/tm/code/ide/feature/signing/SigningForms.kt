@@ -4,10 +4,7 @@ package tm.code.ide.feature.signing
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -16,13 +13,11 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -152,58 +147,54 @@ internal fun ImportKeystoreSection(
     val semantic = LocalCodeSemanticColors.current
     val hasFile = !pickedFileName.isNullOrBlank()
     val canSubmit = hasFile && alias.isNotBlank() && password.isNotEmpty()
+    val itemColors = ListItemDefaults.segmentedColors(
+        containerColor = colors.surfaceContainer,
+        contentColor = colors.onSurface
+    )
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(
+        SegmentedListItem(
             onClick = onPickFile,
-            shape = MaterialTheme.shapes.extraLarge,
-            color = colors.surfaceContainer,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 18.dp, vertical = 18.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
+            colors = itemColors,
+            leadingContent = {
                 ExpressiveShapeBadge(
                     shape = MaterialShapes.Cookie9Sided.toShape(),
                     containerColor = if (hasFile) semantic.successContainer else colors.primaryContainer,
                     contentColor = if (hasFile) semantic.onSuccessContainer else colors.onPrimaryContainer,
                     iconRes = if (hasFile) R.drawable.ic_check else R.drawable.ic_upload_file,
-                    size = 52.dp,
+                    size = 48.dp,
                     iconSize = 22.dp
                 )
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Text(
-                        text = pickedFileName ?: stringResource(R.string.signing_pick_title),
-                        style = if (hasFile) CodeMonoBodyLarge else MaterialTheme.typography.titleMediumEmphasized,
-                        color = colors.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = stringResource(
-                            if (hasFile) R.string.signing_pick_change else R.string.signing_pick_subtitle
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+            },
+            supportingContent = {
+                Text(
+                    text = stringResource(
+                        if (hasFile) R.string.signing_pick_change else R.string.signing_pick_subtitle
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            trailingContent = {
                 Icon(
                     painter = painterResource(R.drawable.ic_chevron_right),
                     contentDescription = null,
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
+            },
+            content = {
+                Text(
+                    text = pickedFileName ?: stringResource(R.string.signing_pick_title),
+                    style = if (hasFile) CodeMonoBodyLarge else MaterialTheme.typography.titleMediumEmphasized,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-        }
+        )
 
         SigningTextField(
             value = alias,

@@ -17,7 +17,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -89,32 +90,22 @@ internal fun EditorBottomBar(
                     modifier = Modifier.size(22.dp)
                 )
             }
-            if (isConfigOpen) {
-                FilledTonalIconButton(
-                    onClick = onOpenConfig,
-                    shapes = IconButtonDefaults.shapes(),
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = colors.primaryContainer,
-                        contentColor = colors.onPrimaryContainer
-                    )
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_tune),
-                        contentDescription = null,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-            } else {
-                IconButton(
-                    onClick = onOpenConfig,
-                    shapes = IconButtonDefaults.shapes()
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_tune),
-                        contentDescription = null,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+            FilledTonalIconToggleButton(
+                checked = isConfigOpen,
+                onCheckedChange = { onOpenConfig() },
+                shapes = IconButtonDefaults.toggleableShapes(),
+                colors = IconButtonDefaults.filledTonalIconToggleButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = colors.onSurface,
+                    checkedContainerColor = colors.primaryContainer,
+                    checkedContentColor = colors.onPrimaryContainer
+                )
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_tune),
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp)
+                )
             }
             IconButton(
                 onClick = onOpenSigning,

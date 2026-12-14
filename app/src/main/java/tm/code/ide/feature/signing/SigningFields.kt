@@ -15,8 +15,8 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -193,9 +193,10 @@ internal fun SigningPasswordField(
             imeAction = imeAction
         ),
         trailingIcon = {
-            IconButton(
-                onClick = { visible = !visible },
-                shapes = IconButtonDefaults.shapes()
+            IconToggleButton(
+                checked = visible,
+                onCheckedChange = { visible = it },
+                shapes = IconButtonDefaults.toggleableShapes()
             ) {
                 Icon(
                     painter = painterResource(

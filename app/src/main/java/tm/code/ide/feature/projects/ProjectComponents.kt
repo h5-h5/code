@@ -2,10 +2,10 @@
 
 package tm.code.ide.feature.projects
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,7 +27,6 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
@@ -182,18 +181,21 @@ private fun ProjectMonogramBadge(project: ProjectItem) {
         )
     }
 
-    Box(
-        modifier = Modifier
-            .size(46.dp)
-            .clip(shape)
-            .background(container),
-        contentAlignment = Alignment.Center
+    Surface(
+        shape = shape,
+        color = container,
+        contentColor = content,
+        modifier = Modifier.size(46.dp)
     ) {
-        Text(
-            text = project.monogram,
-            style = MaterialTheme.typography.labelLargeEmphasized,
-            color = content
-        )
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = project.monogram,
+                style = MaterialTheme.typography.labelLargeEmphasized
+            )
+        }
     }
 }
 
