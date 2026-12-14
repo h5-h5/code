@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Code</string>
+    <string name="signin_subtitle">Write Kotlin and Jetpack Compose on your phone.\nBuild real Android APKs in the cloud.</string>
+    <string name="signin_feature_no_pc">No computer or local build tools required</string>
+    <string name="signin_feature_cloud_apk">One-tap cloud build and APK install</string>
+    <string name="signin_cta_github">Sign in with GitHub</string>
+    <string name="signin_code_label">One-time verification code</string>
+    <string name="signin_back">Back</string>
+    <string name="signin_copy">Copy</string>
+    <string name="signin_copied">Copied</string>
+    <string name="signin_waiting">Waiting for confirmation in your browser…</string>
+    <string name="signin_open_github">Open GitHub &amp; Authorize</string>
+    <string name="signin_signed_in_title">Connected</string>
+    <string name="signin_signed_in_as">Signed in as @%1$s</string>
+    <string name="signin_sign_out">Sign out</string>
+</resources>
