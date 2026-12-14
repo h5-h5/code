@@ -49,6 +49,7 @@ data class CodeSemanticColors(
     val successContainer: Color = Color(0xFF1B3A29),
     val onSuccessContainer: Color = Color(0xFFB7F5CE),
     val fileKotlin: Color = Color(0xFFD6B4FC),
+    val fileGradle: Color = Color(0xFF7DD3FC),
     val fileConfig: Color = Color(0xFF8FD3F4),
     val fileXml: Color = Color(0xFFF5C97B),
     val fileRules: Color = Color(0xFF9EE2B0)

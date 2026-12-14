@@ -1,6 +1,7 @@
 package tm.code.ide.feature.editor
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -19,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import io.github.rosemoe.sora.widget.CodeEditor
 import kotlinx.coroutines.launch
@@ -27,7 +29,9 @@ import kotlinx.coroutines.launch
 fun EditorScreen(
     projectName: String,
     packageName: String,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenSigning: () -> Unit = {},
+    onOpenBuild: () -> Unit = {}
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -164,21 +168,37 @@ fun EditorScreen(
                 )
             }
         ) { innerPadding ->
-            SoraCodeEditor(
-                fileKey = activeFile.path,
-                content = buffers[activeFile.path] ?: activeFile.content,
-                scopeName = activeFile.scopeName,
-                onEditorReady = { editorRef = it },
-                onHistoryChange = { undo, redo ->
-                    canUndo = undo
-                    canRedo = redo
-                },
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
                     .navigationBarsPadding()
                     .imePadding()
-            )
+            ) {
+                SoraCodeEditor(
+                    fileKey = activeFile.path,
+                    content = buffers[activeFile.path] ?: activeFile.content,
+                    scopeName = activeFile.scopeName,
+                    onEditorReady = { editorRef = it },
+                    onHistoryChange = { undo, redo ->
+                        canUndo = undo
+                        canRedo = redo
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                EditorBottomBar(
+                    isConfigOpen = activeFile.path == "build-settings.properties",
+                    onOpenFiles = { scope.launch { drawerState.open() } },
+                    onOpenConfig = { openFile("build-settings.properties") },
+                    onOpenSigning = onOpenSigning,
+                    onBuild = onOpenBuild,
+                    onBuildDebug = onOpenBuild,
+                    onBuildRelease = onOpenBuild,
+                    onOpenBuildOutput = onOpenBuild,
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
+            }
         }
     }
 }

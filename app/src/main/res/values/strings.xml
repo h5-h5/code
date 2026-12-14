@@ -33,4 +33,8 @@
     <string name="editor_new_file_hint">File name (e.g. HomeScreen.kt)</string>
     <string name="editor_cancel">Cancel</string>
     <string name="editor_create">Create</string>
+    <string name="editor_build">Build</string>
+    <string name="editor_build_debug">Build Debug APK</string>
+    <string name="editor_build_release">Build Release APK</string>
+    <string name="editor_build_output">Build Output</string>
 </resources>
