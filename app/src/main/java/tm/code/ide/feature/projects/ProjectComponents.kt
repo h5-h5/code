@@ -38,24 +38,12 @@ import tm.code.ide.ui.theme.LocalCodeSemanticColors
 
 @Composable
 internal fun ProjectsHeader(modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    val typography = MaterialTheme.typography
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.projects_kicker),
-            style = typography.labelMediumEmphasized,
-            color = colors.primary
-        )
-        Text(
-            text = stringResource(R.string.projects_title),
-            style = typography.headlineLargeEmphasized,
-            color = colors.onSurface
-        )
-    }
+    Text(
+        text = stringResource(R.string.projects_title),
+        style = MaterialTheme.typography.headlineLargeEmphasized,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.fillMaxWidth()
+    )
 }
 
 @Composable
