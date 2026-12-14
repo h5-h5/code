@@ -34,7 +34,7 @@ internal fun EditorTopBar(
     selectedIndex: Int,
     canUndo: Boolean,
     canRedo: Boolean,
-    onBack: () -> Unit,
+    onOpenDrawer: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onSelectTab: (Int) -> Unit
@@ -63,7 +63,7 @@ internal fun EditorTopBar(
             },
             navigationIcon = {
                 FilledTonalIconButton(
-                    onClick = onBack,
+                    onClick = onOpenDrawer,
                     shapes = IconButtonDefaults.shapes(),
                     modifier = Modifier.padding(start = 8.dp, end = 4.dp),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
@@ -72,7 +72,7 @@ internal fun EditorTopBar(
                     )
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_arrow_back),
+                        painter = painterResource(R.drawable.ic_menu),
                         contentDescription = null,
                         modifier = Modifier.size(20.dp)
                     )
