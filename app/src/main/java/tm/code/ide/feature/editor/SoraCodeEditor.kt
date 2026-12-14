@@ -1,6 +1,8 @@
 package tm.code.ide.feature.editor
 
+import android.content.Context
 import android.graphics.Typeface
+import android.view.MotionEvent
 import android.view.ViewGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -25,11 +27,19 @@ import tm.code.ide.R
 
 private const val UnsetScope = "__unset__"
 
+private class GuardedCodeEditor(context: Context) : CodeEditor(context) {
+    var touchEnabled: Boolean = true
+
+    override fun dispatchTouchEvent(event: MotionEvent?): Boolean =
+        if (touchEnabled) super.dispatchTouchEvent(event) else false
+}
+
 @Composable
 fun SoraCodeEditor(
     fileKey: String,
     content: String,
     scopeName: String?,
+    touchEnabled: Boolean,
     onEditorReady: (CodeEditor) -> Unit,
     onHistoryChange: (canUndo: Boolean, canRedo: Boolean) -> Unit,
     modifier: Modifier = Modifier
@@ -44,7 +54,7 @@ fun SoraCodeEditor(
 
     val editor = remember(context) {
         TextMateSetup.ensureInitialized(context)
-        CodeEditor(context).apply {
+        GuardedCodeEditor(context).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -95,6 +105,9 @@ fun SoraCodeEditor(
 
     AndroidView(
         factory = { editor },
+        update = { view ->
+            view.touchEnabled = touchEnabled
+        },
         modifier = modifier
     )
 }

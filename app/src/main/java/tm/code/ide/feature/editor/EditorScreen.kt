@@ -227,6 +227,7 @@ fun EditorScreen(
                     fileKey = activeFile.path,
                     content = buffers[activeFile.path] ?: activeFile.content,
                     scopeName = activeFile.scopeName,
+                    touchEnabled = drawerState.isClosed && drawerState.targetValue == DrawerValue.Closed,
                     onEditorReady = { editorHolder[0] = it },
                     onHistoryChange = { undo, redo ->
                         canUndo = undo
