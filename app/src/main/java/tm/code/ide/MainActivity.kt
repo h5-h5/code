@@ -17,7 +17,9 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.IntOffset
@@ -25,12 +27,15 @@ import tm.code.ide.data.workspace.LocalProjectStore
 import tm.code.ide.feature.editor.EditorScreen
 import tm.code.ide.feature.projects.ProjectsScreen
 import tm.code.ide.feature.signin.SignInScreen
+import tm.code.ide.feature.signing.SigningConfig
+import tm.code.ide.feature.signing.SigningScreen
 import tm.code.ide.ui.theme.CodeTheme
 
 private enum class AppDestination {
     SignIn,
     Projects,
-    Editor
+    Editor,
+    Signing
 }
 
 class MainActivity : ComponentActivity() {
@@ -58,6 +63,7 @@ private fun CodeApp(projectStore: LocalProjectStore) {
     var activeProjectId by rememberSaveable { mutableStateOf("") }
     var activeProjectName by rememberSaveable { mutableStateOf("") }
     var activeProjectPackage by rememberSaveable { mutableStateOf("") }
+    val signingConfigs = remember { mutableStateMapOf<String, SigningConfig>() }
     val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
@@ -89,7 +95,15 @@ private fun CodeApp(projectStore: LocalProjectStore) {
                 projectName = activeProjectName,
                 packageName = activeProjectPackage,
                 projectStore = projectStore,
-                onBack = { destination = AppDestination.Projects }
+                onBack = { destination = AppDestination.Projects },
+                onOpenSigning = { destination = AppDestination.Signing }
+            )
+            AppDestination.Signing -> SigningScreen(
+                projectName = activeProjectName,
+                activeConfig = signingConfigs[activeProjectId],
+                onSaveConfig = { config -> signingConfigs[activeProjectId] = config },
+                onRemoveConfig = { signingConfigs.remove(activeProjectId) },
+                onBack = { destination = AppDestination.Editor }
             )
         }
     }

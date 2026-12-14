@@ -54,6 +54,7 @@ fun ExpressiveShapeBadge(
 fun ExpressivePrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     height: Dp = ButtonDefaults.MediumContainerHeight,
     content: @Composable RowScope.() -> Unit
 ) {
@@ -61,6 +62,7 @@ fun ExpressivePrimaryButton(
 
     Button(
         onClick = onClick,
+        enabled = enabled,
         shapes = ButtonDefaults.shapesFor(height),
         contentPadding = ButtonDefaults.contentPaddingFor(height),
         modifier = modifier
