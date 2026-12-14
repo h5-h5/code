@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -58,7 +58,7 @@ internal fun NewProjectSheet(
         sheetState = sheetState,
         dragHandle = null,
         containerColor = colors.surfaceContainerLow,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        shape = BottomSheetDefaults.ExpandedShape
     ) {
         Column(
             modifier = Modifier
@@ -80,6 +80,7 @@ internal fun NewProjectSheet(
                 )
                 FilledTonalIconButton(
                     onClick = onDismiss,
+                    shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = colors.surfaceContainerHigh,
                         contentColor = colors.onSurfaceVariant
@@ -178,7 +179,7 @@ private fun TonalInputField(
         singleLine = true,
         label = { Text(text = label, style = MaterialTheme.typography.labelMedium) },
         textStyle = if (mono) baseStyle.copy(fontFamily = CodeMonoFontFamily) else baseStyle,
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = colors.surfaceContainerHigh,

@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package tm.code.ide.feature.projects
 
@@ -9,18 +9,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -54,54 +55,62 @@ internal fun ProjectSearchField(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    TextField(
-        value = query,
-        onValueChange = onQueryChange,
-        singleLine = true,
-        shape = CircleShape,
-        modifier = modifier.fillMaxWidth(),
-        placeholder = {
-            Text(
-                text = stringResource(R.string.projects_search_placeholder),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        },
-        leadingIcon = {
-            Icon(
-                painter = painterResource(R.drawable.ic_search),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp)
-            )
-        },
-        trailingIcon = if (query.isNotEmpty()) {
-            {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_close),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
+    Surface(
+        shape = SearchBarDefaults.inputFieldShape,
+        color = colors.surfaceContainerHigh,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        SearchBarDefaults.InputField(
+            query = query,
+            onQueryChange = onQueryChange,
+            onSearch = {},
+            expanded = false,
+            onExpandedChange = {},
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = {
+                Text(
+                    text = stringResource(R.string.projects_search_placeholder),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_search),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+            },
+            trailingIcon = if (query.isNotEmpty()) {
+                {
+                    IconButton(
+                        onClick = { onQueryChange("") },
+                        shapes = IconButtonDefaults.shapes()
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_close),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
-            }
-        } else {
-            null
-        },
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = colors.surfaceContainerHigh,
-            unfocusedContainerColor = colors.surfaceContainerHigh,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            focusedLeadingIconColor = colors.onSurfaceVariant,
-            unfocusedLeadingIconColor = colors.onSurfaceVariant,
-            focusedTrailingIconColor = colors.onSurfaceVariant,
-            unfocusedTrailingIconColor = colors.onSurfaceVariant,
-            focusedPlaceholderColor = colors.onSurfaceVariant,
-            unfocusedPlaceholderColor = colors.onSurfaceVariant,
-            focusedTextColor = colors.onSurface,
-            unfocusedTextColor = colors.onSurface,
-            cursorColor = colors.primary
+            } else {
+                null
+            },
+            colors = SearchBarDefaults.inputFieldColors(
+                focusedContainerColor = colors.surfaceContainerHigh,
+                unfocusedContainerColor = colors.surfaceContainerHigh,
+                focusedLeadingIconColor = colors.onSurfaceVariant,
+                unfocusedLeadingIconColor = colors.onSurfaceVariant,
+                focusedTrailingIconColor = colors.onSurfaceVariant,
+                unfocusedTrailingIconColor = colors.onSurfaceVariant,
+                focusedPlaceholderColor = colors.onSurfaceVariant,
+                unfocusedPlaceholderColor = colors.onSurfaceVariant,
+                focusedTextColor = colors.onSurface,
+                unfocusedTextColor = colors.onSurface,
+                cursorColor = colors.primary
+            )
         )
-    )
+    }
 }
 
 @Composable
@@ -210,15 +219,14 @@ private fun ProjectStatusPill(status: ProjectBuildStatus) {
         )
     }
 
-    Surface(
-        shape = CircleShape,
-        color = container
+    Badge(
+        containerColor = container,
+        contentColor = content
     ) {
         Text(
             text = stringResource(labelRes),
             style = MaterialTheme.typography.labelMediumEmphasized,
-            color = content,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
         )
     }
 }

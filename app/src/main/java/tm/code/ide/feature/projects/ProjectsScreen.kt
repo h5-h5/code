@@ -10,12 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumExtendedFloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,16 +53,15 @@ fun ProjectsScreen(onOpenProject: (ProjectItem) -> Unit = {}) {
     Scaffold(
         containerColor = colors.surface,
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            MediumExtendedFloatingActionButton(
                 onClick = { showNewSheet = true },
-                shape = RoundedCornerShape(20.dp),
                 containerColor = colors.primary,
                 contentColor = colors.onPrimary,
                 icon = {
                     Icon(
                         painter = painterResource(R.drawable.ic_add),
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(FloatingActionButtonDefaults.MediumIconSize)
                     )
                 },
                 text = {
