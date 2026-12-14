@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.sp
 import tm.code.ide.R
 import tm.code.ide.ui.components.ExpressivePrimaryButton
 import tm.code.ide.ui.components.ExpressiveShapeBadge
-import tm.code.ide.ui.components.ExpressiveTonalButton
 import tm.code.ide.ui.theme.CodeMonoFontFamily
 import tm.code.ide.ui.theme.LocalCodeSemanticColors
 
@@ -261,57 +260,6 @@ internal fun DeviceCodeSection(
                 painter = painterResource(R.drawable.ic_arrow_forward),
                 contentDescription = null,
                 modifier = Modifier.size(18.dp)
-            )
-        }
-    }
-}
-
-@Composable
-internal fun SignedInSection(
-    username: String,
-    onSignOut: () -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    val semantic = LocalCodeSemanticColors.current
-
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            color = colors.surfaceContainer,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier.padding(20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                ExpressiveShapeBadge(
-                    shape = MaterialShapes.Cookie9Sided.toShape(),
-                    containerColor = semantic.successContainer,
-                    contentColor = semantic.onSuccessContainer,
-                    iconRes = R.drawable.ic_check,
-                    size = 52.dp,
-                    iconSize = 22.dp
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = stringResource(R.string.signin_signed_in_title),
-                        style = MaterialTheme.typography.headlineSmallEmphasized,
-                        color = colors.onSurface
-                    )
-                    Text(
-                        text = stringResource(R.string.signin_signed_in_as, username),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        ExpressiveTonalButton(onClick = onSignOut) {
-            Text(
-                text = stringResource(R.string.signin_sign_out),
-                style = MaterialTheme.typography.labelLargeEmphasized
             )
         }
     }

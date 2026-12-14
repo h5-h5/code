@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package tm.code.ide
 
 import android.graphics.Color
@@ -6,8 +8,27 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.IntOffset
+import tm.code.ide.feature.projects.ProjectsScreen
 import tm.code.ide.feature.signin.SignInScreen
 import tm.code.ide.ui.theme.CodeTheme
+
+private enum class AppDestination {
+    SignIn,
+    Projects
+}
 
 class MainActivity : ComponentActivity() {
 
@@ -20,8 +41,33 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             CodeTheme {
-                SignInScreen()
+                CodeApp()
             }
+        }
+    }
+}
+
+@Composable
+private fun CodeApp() {
+    var destination by remember { mutableStateOf(AppDestination.SignIn) }
+    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+
+    AnimatedContent(
+        targetState = destination,
+        transitionSpec = {
+            (fadeIn(effectsSpec) + slideInHorizontally(
+                animationSpec = spatialSpec,
+                initialOffsetX = { it / 8 }
+            )) togetherWith fadeOut(effectsSpec)
+        },
+        label = "AppDestination"
+    ) { screen ->
+        when (screen) {
+            AppDestination.SignIn -> SignInScreen(
+                onSignedIn = { destination = AppDestination.Projects }
+            )
+            AppDestination.Projects -> ProjectsScreen()
         }
     }
 }

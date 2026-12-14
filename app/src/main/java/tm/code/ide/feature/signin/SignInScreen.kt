@@ -27,12 +27,11 @@ import androidx.compose.ui.unit.dp
 
 private enum class SignInStep {
     Welcome,
-    Verification,
-    Connected
+    Verification
 }
 
 @Composable
-fun SignInScreen() {
+fun SignInScreen(onSignedIn: () -> Unit) {
     var step by remember { mutableStateOf(SignInStep.Welcome) }
     var copied by remember { mutableStateOf(false) }
     val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
@@ -74,14 +73,7 @@ fun SignInScreen() {
                         copied = copied,
                         onCopy = { copied = true },
                         onBack = { step = SignInStep.Welcome },
-                        onAuthorize = { step = SignInStep.Connected }
-                    )
-                    SignInStep.Connected -> SignedInSection(
-                        username = "developer",
-                        onSignOut = {
-                            copied = false
-                            step = SignInStep.Welcome
-                        }
+                        onAuthorize = onSignedIn
                     )
                 }
             }

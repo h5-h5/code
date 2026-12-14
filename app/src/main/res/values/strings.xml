@@ -11,7 +11,23 @@
     <string name="signin_copied">Copied</string>
     <string name="signin_waiting">Waiting for confirmation in your browser…</string>
     <string name="signin_open_github">Open GitHub &amp; Authorize</string>
-    <string name="signin_signed_in_title">Connected</string>
-    <string name="signin_signed_in_as">Signed in as @%1$s</string>
-    <string name="signin_sign_out">Sign out</string>
+    <string name="projects_kicker">Code IDE</string>
+    <string name="projects_title">Projects</string>
+    <string name="projects_search_placeholder">Search your projects</string>
+    <string name="projects_section_recent">Recent · %1$d apps</string>
+    <string name="projects_empty_search">No matching projects found</string>
+    <string name="projects_new_fab">New project</string>
+    <string name="projects_status_ready">APK Ready</string>
+    <string name="projects_status_failed">Failed</string>
+    <string name="projects_status_draft">Draft</string>
+    <string name="new_project_title">New project</string>
+    <string name="new_project_name_label">App name</string>
+    <string name="new_project_package_label">Package name</string>
+    <string name="new_project_quota_label">Cloud build quota</string>
+    <string name="new_project_public_title">Public</string>
+    <string name="new_project_public_subtitle">Unlimited free</string>
+    <string name="new_project_private_title">Private</string>
+    <string name="new_project_private_subtitle">2,000 min / mo</string>
+    <string name="new_project_create">Create Kotlin Compose App</string>
+    <string name="new_project_just_created">Kotlin Compose · Just now</string>
 </resources>
