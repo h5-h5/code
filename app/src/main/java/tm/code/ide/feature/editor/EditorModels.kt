@@ -57,23 +57,42 @@ internal fun ancestorDirectories(filePath: String): List<String> {
     return List(parts.size) { index -> parts.take(index + 1).joinToString("/") }
 }
 
-internal fun createNewProjectFile(rawName: String, packageName: String): EditorTabFile {
-    val cleanName = rawName.trim().substringAfterLast('/').ifEmpty { "Untitled.kt" }
-    val isKotlin = cleanName.endsWith(".kt")
-    val path = if (isKotlin) "app/src/main/java/$packageName/$cleanName" else cleanName
-    val content = if (isKotlin) "package $packageName\n\n" else ""
+internal fun createNewProjectFile(
+    rawName: String,
+    targetDir: String,
+    packageName: String
+): EditorTabFile {
+    val cleanRelative = rawName.trim().trim('/').ifEmpty { "Untitled.kt" }
+    val baseDir = targetDir.trim().trim('/')
+    val fullPath = if (baseDir.isEmpty()) cleanRelative else "$baseDir/$cleanRelative"
+    val fileName = fullPath.substringAfterLast('/')
+    val isKotlin = fileName.endsWith(".kt")
+    val content = if (isKotlin) {
+        val resolvedPackage = resolveKotlinPackage(fullPath, packageName)
+        "package $resolvedPackage\n\n"
+    } else {
+        ""
+    }
     return EditorTabFile(
-        path = path,
-        title = cleanName,
-        scopeName = if (isKotlin || cleanName.endsWith(".kts")) TextMateSetup.KotlinScope else null,
+        path = fullPath,
+        title = fileName,
+        scopeName = if (isKotlin || fileName.endsWith(".kts")) TextMateSetup.KotlinScope else null,
         content = content
     )
 }
 
-internal fun createNewFolderPath(rawName: String, packageName: String): String {
-    val clean = rawName.trim().trim('/')
-    if (clean.isEmpty()) return "app/src/main/java/$packageName/untitled"
-    return if ('/' in clean) clean else "app/src/main/java/$packageName/$clean"
+internal fun createNewFolderPath(rawName: String, targetDir: String): String {
+    val cleanRelative = rawName.trim().trim('/').ifEmpty { "untitled" }
+    val baseDir = targetDir.trim().trim('/')
+    return if (baseDir.isEmpty()) cleanRelative else "$baseDir/$cleanRelative"
+}
+
+private fun resolveKotlinPackage(filePath: String, fallbackPackage: String): String {
+    val dir = filePath.substringBeforeLast('/', "")
+    val javaRoot = "app/src/main/java/"
+    if (!dir.startsWith(javaRoot)) return fallbackPackage
+    val suffix = dir.removePrefix(javaRoot).trim('/').replace('/', '.')
+    return suffix.ifEmpty { fallbackPackage }
 }
 
 private class MutableFolder(val name: String, val path: String) {

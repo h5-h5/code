@@ -32,6 +32,7 @@
     <string name="editor_new_file_hint">File name (e.g. HomeScreen.kt)</string>
     <string name="editor_new_folder_title">New folder</string>
     <string name="editor_new_folder_hint">Folder name (e.g. components)</string>
+    <string name="editor_root_folder">Project root</string>
     <string name="editor_cancel">Cancel</string>
     <string name="editor_create">Create</string>
     <string name="editor_build">Build</string>

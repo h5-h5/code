@@ -62,6 +62,9 @@ fun EditorScreen(
     var extraDirs by remember(projectName, packageName) {
         mutableStateOf(emptySet<String>())
     }
+    var targetDir by rememberSaveable(projectName, packageName) {
+        mutableStateOf("app/src/main/java/$packageName")
+    }
     val buffers = remember(projectName, packageName) {
         projectFiles.associate { it.path to it.content }.toMutableMap()
     }
@@ -149,6 +152,8 @@ fun EditorScreen(
                 packageName = packageName,
                 treeNodes = treeNodes,
                 activeFilePath = activeFile.path,
+                targetDir = targetDir,
+                onSelectTargetDir = { targetDir = it },
                 onToggleDirectory = { dirPath ->
                     expandedDirs = if (dirPath in expandedDirs) {
                         expandedDirs - dirPath
@@ -157,8 +162,8 @@ fun EditorScreen(
                     }
                 },
                 onSelectFile = ::openFile,
-                onCreateFile = { rawName ->
-                    val created = createNewProjectFile(rawName, packageName)
+                onCreateFile = { rawName, dir ->
+                    val created = createNewProjectFile(rawName, dir, packageName)
                     if (projectFiles.none { it.path == created.path }) {
                         projectFiles = projectFiles + created
                         buffers[created.path] = created.content
@@ -166,9 +171,10 @@ fun EditorScreen(
                     }
                     openFile(created.path)
                 },
-                onCreateFolder = { rawName ->
-                    val folderPath = createNewFolderPath(rawName, packageName)
+                onCreateFolder = { rawName, dir ->
+                    val folderPath = createNewFolderPath(rawName, dir)
                     extraDirs = extraDirs + folderPath
+                    targetDir = folderPath
                     expandedDirs = expandedDirs + ancestorDirectories("$folderPath/_")
                 },
                 onBackToProjects = {
