@@ -46,30 +46,3 @@ fun buildDefaultPackageName(appName: String): String {
         .ifEmpty { "myapp" }
     return "tm.code.$slug"
 }
-
-val SampleProjects = listOf(
-    ProjectItem(
-        id = "1",
-        name = "NoteFlow",
-        packageName = "tm.code.noteflow",
-        meta = "Release · arm64-v8a · 4m ago",
-        status = ProjectBuildStatus.Ready,
-        styleSeed = 0
-    ),
-    ProjectItem(
-        id = "2",
-        name = "CurrencyTM",
-        packageName = "tm.code.currencytm",
-        meta = "Debug · 2h ago",
-        status = ProjectBuildStatus.Failed,
-        styleSeed = 1
-    ),
-    ProjectItem(
-        id = "3",
-        name = "ComposeCalc",
-        packageName = "tm.code.calc",
-        meta = "Kotlin Compose · 2d ago",
-        status = ProjectBuildStatus.Draft,
-        styleSeed = 2
-    )
-)

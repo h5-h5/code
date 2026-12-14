@@ -42,13 +42,10 @@ internal fun resolveFileIcon(
     else -> R.drawable.ic_description to fallbackTint
 }
 
-internal fun defaultExpandedDirectories(packageName: String): Set<String> = setOf(
-    "app",
-    "app/src",
-    "app/src/main",
-    "app/src/main/java",
-    "app/src/main/java/$packageName"
-)
+internal fun defaultExpandedDirectories(packageName: String): Set<String> {
+    val packagePath = packageName.replace('.', '/')
+    return ancestorDirectories("app/src/main/java/$packagePath/MainActivity.kt").toSet()
+}
 
 internal fun ancestorDirectories(filePath: String): List<String> {
     val parent = filePath.substringBeforeLast('/', "")

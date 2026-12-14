@@ -14,6 +14,7 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -29,12 +30,17 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import io.github.rosemoe.sora.widget.CodeEditor
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import tm.code.ide.data.workspace.LocalProjectStore
 
 @Composable
 fun EditorScreen(
+    projectId: String,
     projectName: String,
     packageName: String,
+    projectStore: LocalProjectStore,
     onBack: () -> Unit,
     onOpenSigning: () -> Unit = {},
     onBuildAction: (EditorBuildAction) -> Unit = {}
@@ -45,51 +51,76 @@ fun EditorScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val restoreIme = remember { booleanArrayOf(false) }
 
-    var projectFiles by remember(projectName, packageName) {
-        mutableStateOf(buildStarterProjectFiles(projectName, packageName))
-    }
-    var openPaths by remember(projectName, packageName) {
-        mutableStateOf(
-            listOf(
-                projectFiles.first().path,
-                "build-settings.properties"
-            )
-        )
-    }
-    var expandedDirs by remember(projectName, packageName) {
+    var projectFiles by remember(projectId) { mutableStateOf<List<EditorTabFile>>(emptyList()) }
+    var openPaths by remember(projectId) { mutableStateOf<List<String>>(emptyList()) }
+    var expandedDirs by remember(projectId) {
         mutableStateOf(defaultExpandedDirectories(packageName))
     }
-    var extraDirs by remember(projectName, packageName) {
-        mutableStateOf(emptySet<String>())
+    var extraDirs by remember(projectId) { mutableStateOf<Set<String>>(emptySet()) }
+    var targetDir by rememberSaveable(projectId) {
+        mutableStateOf("app/src/main/java/${packageName.replace('.', '/')}")
     }
-    var targetDir by rememberSaveable(projectName, packageName) {
-        mutableStateOf("app/src/main/java/$packageName")
-    }
-    val buffers = remember(projectName, packageName) {
-        projectFiles.associate { it.path to it.content }.toMutableMap()
-    }
+    val buffers = remember(projectId) { mutableMapOf<String, String>() }
     val editorHolder = remember { arrayOfNulls<CodeEditor>(1) }
-    var selectedIndex by rememberSaveable(projectName, packageName) { mutableIntStateOf(0) }
+    var selectedIndex by rememberSaveable(projectId) { mutableIntStateOf(0) }
     var canUndo by remember { mutableStateOf(false) }
     var canRedo by remember { mutableStateOf(false) }
 
-    val openTabs = remember(projectFiles, openPaths) {
-        val byPath = projectFiles.associateBy { it.path }
-        openPaths.mapNotNull { byPath[it] }.ifEmpty { listOf(projectFiles.first()) }
+    LaunchedEffect(projectId) {
+        val loaded = withContext(Dispatchers.IO) { projectStore.loadWorkspace(projectId) }
+        projectFiles = loaded.files
+        extraDirs = loaded.directories
+        buffers.clear()
+        loaded.files.forEach { file -> buffers[file.path] = file.content }
+
+        val mainPath = loaded.files.firstOrNull { it.title == "MainActivity.kt" }?.path
+        val settingsPath = loaded.files.firstOrNull { it.path == "build-settings.properties" }?.path
+        val initialTabs = listOfNotNull(mainPath, settingsPath).ifEmpty {
+            loaded.files.take(1).map { it.path }
+        }
+        openPaths = initialTabs
+        selectedIndex = 0
     }
-    val safeIndex = selectedIndex.coerceIn(0, openTabs.lastIndex)
-    val activeFile = openTabs[safeIndex]
+
+    val openTabs = remember(projectFiles, openPaths) {
+        if (projectFiles.isEmpty()) {
+            emptyList()
+        } else {
+            val byPath = projectFiles.associateBy { it.path }
+            openPaths.mapNotNull { byPath[it] }.ifEmpty { listOf(projectFiles.first()) }
+        }
+    }
+    val safeIndex = if (openTabs.isEmpty()) 0 else selectedIndex.coerceIn(0, openTabs.lastIndex)
+    val activeFile = openTabs.getOrNull(safeIndex)
     val treeNodes = remember(projectFiles, expandedDirs, extraDirs) {
         buildVisibleTree(projectFiles, expandedDirs, extraDirs)
     }
 
     fun persistCurrentBuffer() {
-        editorHolder[0]?.let { editor ->
-            buffers[activeFile.path] = editor.text.toString()
+        val current = activeFile ?: return
+        val editor = editorHolder[0] ?: return
+        val text = editor.text.toString()
+        if (buffers[current.path] != text) {
+            buffers[current.path] = text
+            scope.launch(Dispatchers.IO) {
+                projectStore.saveFile(projectId, current.path, text)
+            }
+        }
+    }
+
+    DisposableEffect(projectId, activeFile?.path) {
+        onDispose {
+            val current = activeFile ?: return@onDispose
+            val text = editorHolder[0]?.text?.toString() ?: return@onDispose
+            if (buffers[current.path] != text) {
+                buffers[current.path] = text
+                projectStore.saveFile(projectId, current.path, text)
+            }
         }
     }
 
     fun openDrawer() {
+        persistCurrentBuffer()
         val imeVisible = ViewCompat.getRootWindowInsets(view)
             ?.isVisible(WindowInsetsCompat.Type.ime()) == true
         restoreIme[0] = imeVisible
@@ -139,6 +170,7 @@ fun EditorScreen(
         if (drawerState.isOpen) {
             scope.launch { drawerState.close() }
         } else {
+            persistCurrentBuffer()
             onBack()
         }
     }
@@ -151,7 +183,7 @@ fun EditorScreen(
                 projectName = projectName,
                 packageName = packageName,
                 treeNodes = treeNodes,
-                activeFilePath = activeFile.path,
+                activeFilePath = activeFile?.path.orEmpty(),
                 targetDir = targetDir,
                 onSelectTargetDir = { targetDir = it },
                 onToggleDirectory = { dirPath ->
@@ -165,20 +197,30 @@ fun EditorScreen(
                 onCreateFile = { rawName, dir ->
                     val created = createNewProjectFile(rawName, dir, packageName)
                     if (projectFiles.none { it.path == created.path }) {
-                        projectFiles = projectFiles + created
+                        projectFiles = (projectFiles + created).sortedBy { it.path }
                         buffers[created.path] = created.content
-                        expandedDirs = expandedDirs + ancestorDirectories(created.path)
+                        val ancestors = ancestorDirectories(created.path)
+                        extraDirs = extraDirs + ancestors
+                        expandedDirs = expandedDirs + ancestors
+                        scope.launch(Dispatchers.IO) {
+                            projectStore.saveFile(projectId, created.path, created.content)
+                        }
                     }
                     openFile(created.path)
                 },
                 onCreateFolder = { rawName, dir ->
                     val folderPath = createNewFolderPath(rawName, dir)
-                    extraDirs = extraDirs + folderPath
+                    val ancestors = ancestorDirectories("$folderPath/_")
+                    extraDirs = extraDirs + ancestors
                     targetDir = folderPath
-                    expandedDirs = expandedDirs + ancestorDirectories("$folderPath/_")
+                    expandedDirs = expandedDirs + ancestors
+                    scope.launch(Dispatchers.IO) {
+                        projectStore.createFolder(projectId, folderPath)
+                    }
                 },
                 onBackToProjects = {
                     restoreIme[0] = false
+                    persistCurrentBuffer()
                     scope.launch {
                         drawerState.close()
                         onBack()
@@ -229,25 +271,30 @@ fun EditorScreen(
                     .navigationBarsPadding()
                     .imePadding()
             ) {
-                SoraCodeEditor(
-                    fileKey = activeFile.path,
-                    content = buffers[activeFile.path] ?: activeFile.content,
-                    scopeName = activeFile.scopeName,
-                    touchEnabled = drawerState.isClosed && drawerState.targetValue == DrawerValue.Closed,
-                    onEditorReady = { editorHolder[0] = it },
-                    onHistoryChange = { undo, redo ->
-                        canUndo = undo
-                        canRedo = redo
-                    },
-                    modifier = Modifier.fillMaxSize()
-                )
+                if (activeFile != null) {
+                    SoraCodeEditor(
+                        fileKey = activeFile.path,
+                        content = buffers[activeFile.path] ?: activeFile.content,
+                        scopeName = activeFile.scopeName,
+                        touchEnabled = drawerState.isClosed && drawerState.targetValue == DrawerValue.Closed,
+                        onEditorReady = { editorHolder[0] = it },
+                        onHistoryChange = { undo, redo ->
+                            canUndo = undo
+                            canRedo = redo
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
 
                 EditorBottomBar(
-                    isConfigOpen = activeFile.path == "build-settings.properties",
+                    isConfigOpen = activeFile?.path == "build-settings.properties",
                     onOpenFiles = ::openDrawer,
                     onOpenConfig = { openFile("build-settings.properties") },
                     onOpenSigning = onOpenSigning,
-                    onBuildAction = onBuildAction,
+                    onBuildAction = { action ->
+                        persistCurrentBuffer()
+                        onBuildAction(action)
+                    },
                     modifier = Modifier.align(Alignment.BottomCenter)
                 )
             }

@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.IntOffset
+import tm.code.ide.data.workspace.LocalProjectStore
 import tm.code.ide.feature.editor.EditorScreen
 import tm.code.ide.feature.projects.ProjectsScreen
 import tm.code.ide.feature.signin.SignInScreen
@@ -34,6 +35,8 @@ private enum class AppDestination {
 
 class MainActivity : ComponentActivity() {
 
+    private val projectStore by lazy { LocalProjectStore(applicationContext) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -43,17 +46,18 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             CodeTheme {
-                CodeApp()
+                CodeApp(projectStore = projectStore)
             }
         }
     }
 }
 
 @Composable
-private fun CodeApp() {
+private fun CodeApp(projectStore: LocalProjectStore) {
     var destination by rememberSaveable { mutableStateOf(AppDestination.SignIn) }
-    var activeProjectName by rememberSaveable { mutableStateOf("NoteFlow") }
-    var activeProjectPackage by rememberSaveable { mutableStateOf("tm.code.noteflow") }
+    var activeProjectId by rememberSaveable { mutableStateOf("") }
+    var activeProjectName by rememberSaveable { mutableStateOf("") }
+    var activeProjectPackage by rememberSaveable { mutableStateOf("") }
     val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
@@ -72,15 +76,19 @@ private fun CodeApp() {
                 onSignedIn = { destination = AppDestination.Projects }
             )
             AppDestination.Projects -> ProjectsScreen(
+                projectStore = projectStore,
                 onOpenProject = { project ->
+                    activeProjectId = project.id
                     activeProjectName = project.name
                     activeProjectPackage = project.packageName
                     destination = AppDestination.Editor
                 }
             )
             AppDestination.Editor -> EditorScreen(
+                projectId = activeProjectId,
                 projectName = activeProjectName,
                 packageName = activeProjectPackage,
+                projectStore = projectStore,
                 onBack = { destination = AppDestination.Projects }
             )
         }
