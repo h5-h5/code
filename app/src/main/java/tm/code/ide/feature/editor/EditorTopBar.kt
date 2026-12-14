@@ -4,11 +4,9 @@ package tm.code.ide.feature.editor
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,19 +60,14 @@ internal fun EditorTopBar(
                 )
             },
             navigationIcon = {
-                FilledTonalIconButton(
+                IconButton(
                     onClick = onOpenDrawer,
-                    shapes = IconButtonDefaults.shapes(),
-                    modifier = Modifier.padding(start = 8.dp, end = 4.dp),
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = colors.surfaceContainerHigh,
-                        contentColor = colors.onSurface
-                    )
+                    shapes = IconButtonDefaults.shapes()
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_menu),
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
             },

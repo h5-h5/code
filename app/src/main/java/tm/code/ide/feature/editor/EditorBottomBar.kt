@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
@@ -35,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tm.code.ide.R
 
@@ -59,6 +62,7 @@ internal fun EditorBottomBar(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val barHeight = SplitButtonDefaults.MediumContainerHeight
 
     Row(
         modifier = modifier
@@ -69,6 +73,7 @@ internal fun EditorBottomBar(
     ) {
         HorizontalFloatingToolbar(
             expanded = true,
+            modifier = Modifier.height(barHeight),
             colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
                 toolbarContainerColor = colors.surfaceContainerHigh,
                 toolbarContentColor = colors.onSurface
@@ -81,7 +86,7 @@ internal fun EditorBottomBar(
                 Icon(
                     painter = painterResource(R.drawable.ic_folder_open),
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(22.dp)
                 )
             }
             if (isConfigOpen) {
@@ -96,7 +101,7 @@ internal fun EditorBottomBar(
                     Icon(
                         painter = painterResource(R.drawable.ic_tune),
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             } else {
@@ -107,7 +112,7 @@ internal fun EditorBottomBar(
                     Icon(
                         painter = painterResource(R.drawable.ic_tune),
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
@@ -118,17 +123,23 @@ internal fun EditorBottomBar(
                 Icon(
                     painter = painterResource(R.drawable.ic_key),
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(22.dp)
                 )
             }
         }
 
-        BuildSplitButton(onBuildAction = onBuildAction)
+        BuildSplitButton(
+            containerHeight = barHeight,
+            onBuildAction = onBuildAction
+        )
     }
 }
 
 @Composable
-private fun BuildSplitButton(onBuildAction: (EditorBuildAction) -> Unit) {
+private fun BuildSplitButton(
+    containerHeight: Dp,
+    onBuildAction: (EditorBuildAction) -> Unit
+) {
     val colors = MaterialTheme.colorScheme
     var menuExpanded by remember { mutableStateOf(false) }
     val arrowRotation by animateFloatAsState(
@@ -146,14 +157,17 @@ private fun BuildSplitButton(onBuildAction: (EditorBuildAction) -> Unit) {
             leadingButton = {
                 SplitButtonDefaults.LeadingButton(
                     onClick = { onBuildAction(EditorBuildAction.Default) },
+                    modifier = Modifier.heightIn(min = containerHeight),
+                    shapes = SplitButtonDefaults.leadingButtonShapesFor(containerHeight),
+                    contentPadding = SplitButtonDefaults.leadingButtonContentPaddingFor(containerHeight),
                     colors = buildColors
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_play_arrow),
                         contentDescription = null,
-                        modifier = Modifier.size(SplitButtonDefaults.LeadingIconSize)
+                        modifier = Modifier.size(SplitButtonDefaults.leadingButtonIconSizeFor(containerHeight))
                     )
-                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Spacer(Modifier.size(ButtonDefaults.iconSpacingFor(containerHeight)))
                     Text(
                         text = stringResource(R.string.editor_build),
                         style = MaterialTheme.typography.labelLargeEmphasized
@@ -164,13 +178,16 @@ private fun BuildSplitButton(onBuildAction: (EditorBuildAction) -> Unit) {
                 SplitButtonDefaults.TrailingButton(
                     checked = menuExpanded,
                     onCheckedChange = { menuExpanded = it },
+                    modifier = Modifier.heightIn(min = containerHeight),
+                    shapes = SplitButtonDefaults.trailingButtonShapesFor(containerHeight),
+                    contentPadding = SplitButtonDefaults.trailingButtonContentPaddingFor(containerHeight),
                     colors = buildColors
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_keyboard_arrow_down),
                         contentDescription = null,
                         modifier = Modifier
-                            .size(SplitButtonDefaults.TrailingIconSize)
+                            .size(SplitButtonDefaults.trailingButtonIconSizeFor(containerHeight))
                             .graphicsLayer { rotationZ = arrowRotation }
                     )
                 }
