@@ -79,18 +79,24 @@ internal fun buildVisibleTree(
     val result = mutableListOf<TreeNode>()
     fun walk(folder: MutableFolder, depth: Int) {
         for (child in folder.folders.values) {
-            val expanded = child.path in expandedDirs
+            var current = child
+            val label = StringBuilder(child.name)
+            while (current.folders.size == 1 && current.files.isEmpty()) {
+                current = current.folders.values.first()
+                label.append('/').append(current.name)
+            }
+            val expanded = current.path in expandedDirs
             result.add(
                 TreeNode(
-                    path = child.path,
-                    name = child.name,
+                    path = current.path,
+                    name = label.toString(),
                     isDirectory = true,
                     depth = depth,
                     isExpanded = expanded
                 )
             )
             if (expanded) {
-                walk(child, depth + 1)
+                walk(current, depth + 1)
             }
         }
         for (file in folder.files.values) {

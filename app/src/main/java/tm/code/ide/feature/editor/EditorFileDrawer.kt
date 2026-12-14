@@ -17,15 +17,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.NavigationDrawerItemColors
-import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,14 +37,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tm.code.ide.R
 import tm.code.ide.ui.theme.CodeMonoBodyMedium
 import tm.code.ide.ui.theme.LocalCodeSemanticColors
 
-private val TreeIndentStep = 14.dp
+private val TreeRowStartPadding = 10.dp
+private val TreeIndentStep = 16.dp
+private val TreeChevronSize = 16.dp
 
 @Composable
 internal fun EditorFileDrawerSheet(
@@ -61,20 +60,12 @@ internal fun EditorFileDrawerSheet(
 ) {
     val colors = MaterialTheme.colorScheme
     var showNewFileDialog by remember { mutableStateOf(false) }
-    val itemColors = NavigationDrawerItemDefaults.colors(
-        selectedContainerColor = colors.primaryContainer,
-        selectedTextColor = colors.onPrimaryContainer,
-        selectedIconColor = colors.onPrimaryContainer,
-        unselectedContainerColor = Color.Transparent,
-        unselectedTextColor = colors.onSurface,
-        unselectedIconColor = colors.onSurfaceVariant
-    )
-    val guideColor = colors.surfaceContainerHighest
+    val guideColor = colors.outlineVariant.copy(alpha = 0.35f)
 
     ModalDrawerSheet(
         drawerContainerColor = colors.surfaceContainerLow,
         drawerContentColor = colors.onSurface,
-        modifier = Modifier.width(308.dp)
+        modifier = Modifier.width(304.dp)
     ) {
         DrawerHeader(
             projectName = projectName,
@@ -85,18 +76,11 @@ internal fun EditorFileDrawerSheet(
 
         HorizontalDivider(color = colors.surfaceContainerHigh)
 
-        Text(
-            text = stringResource(R.string.editor_drawer_explorer).uppercase(),
-            style = MaterialTheme.typography.labelMediumEmphasized,
-            color = colors.onSurfaceVariant,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp)
-        )
-
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(),
-            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             items(
@@ -107,7 +91,6 @@ internal fun EditorFileDrawerSheet(
                 TreeNodeRow(
                     node = node,
                     selected = !node.isDirectory && node.path == activeFilePath,
-                    itemColors = itemColors,
                     guideColor = guideColor,
                     onClick = {
                         if (node.isDirectory) {
@@ -145,28 +128,25 @@ private fun DrawerHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        FilledTonalIconButton(
+        IconButton(
             onClick = onBackToProjects,
-            shapes = IconButtonDefaults.shapes(),
-            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = colors.surfaceContainerHigh,
-                contentColor = colors.onSurface
-            )
+            shapes = IconButtonDefaults.shapes()
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_arrow_back),
                 contentDescription = null,
-                modifier = Modifier.size(20.dp)
+                tint = colors.onSurface,
+                modifier = Modifier.size(22.dp)
             )
         }
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(1.dp)
         ) {
             Text(
                 text = projectName,
@@ -184,18 +164,15 @@ private fun DrawerHeader(
             )
         }
 
-        FilledTonalIconButton(
+        IconButton(
             onClick = onNewFileClick,
-            shapes = IconButtonDefaults.shapes(),
-            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = colors.primaryContainer,
-                contentColor = colors.onPrimaryContainer
-            )
+            shapes = IconButtonDefaults.shapes()
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_add),
                 contentDescription = null,
-                modifier = Modifier.size(20.dp)
+                tint = colors.primary,
+                modifier = Modifier.size(22.dp)
             )
         }
     }
@@ -205,7 +182,6 @@ private fun DrawerHeader(
 private fun TreeNodeRow(
     node: TreeNode,
     selected: Boolean,
-    itemColors: NavigationDrawerItemColors,
     guideColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -224,19 +200,22 @@ private fun TreeNodeRow(
         else -> R.drawable.ic_description to colors.onSurfaceVariant
     }
 
-    NavigationDrawerItem(
-        selected = selected,
+    Surface(
         onClick = onClick,
-        colors = itemColors,
+        shape = MaterialTheme.shapes.small,
+        color = if (selected) colors.primaryContainer else Color.Transparent,
+        contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
         modifier = modifier
-            .height(44.dp)
+            .fillMaxWidth()
+            .height(40.dp)
             .drawBehind {
                 if (node.depth > 0) {
+                    val startPx = TreeRowStartPadding.toPx()
                     val stepPx = TreeIndentStep.toPx()
-                    val baseOffset = 18.dp.toPx()
+                    val chevronCenterPx = TreeChevronSize.toPx() / 2f
                     val strokePx = 1.dp.toPx()
                     for (level in 0 until node.depth) {
-                        val x = baseOffset + level * stepPx
+                        val x = startPx + level * stepPx + chevronCenterPx
                         drawLine(
                             color = guideColor,
                             start = Offset(x, 0f),
@@ -245,27 +224,33 @@ private fun TreeNodeRow(
                         )
                     }
                 }
-            },
-        icon = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = TreeIndentStep * node.depth)
-            ) {
-                if (node.isDirectory) {
-                    FolderChevron(expanded = node.isExpanded)
-                    Spacer(modifier = Modifier.width(2.dp))
-                } else {
-                    Spacer(modifier = Modifier.width(18.dp))
-                }
-                Icon(
-                    painter = painterResource(iconRes),
-                    contentDescription = null,
-                    tint = if (selected) colors.onPrimaryContainer else iconTint,
-                    modifier = Modifier.size(18.dp)
-                )
             }
-        },
-        label = {
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = TreeRowStartPadding + TreeIndentStep * node.depth,
+                    end = 12.dp
+                ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (node.isDirectory) {
+                FolderChevron(expanded = node.isExpanded)
+                Spacer(modifier = Modifier.width(4.dp))
+            } else {
+                Spacer(modifier = Modifier.width(TreeChevronSize + 4.dp))
+            }
+
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = if (selected) colors.onPrimaryContainer else iconTint,
+                modifier = Modifier.size(18.dp)
+            )
+
+            Spacer(modifier = Modifier.width(10.dp))
+
             Text(
                 text = node.name,
                 style = if (node.isDirectory) {
@@ -277,7 +262,7 @@ private fun TreeNodeRow(
                 overflow = TextOverflow.Ellipsis
             )
         }
-    )
+    }
 }
 
 @Composable
@@ -292,7 +277,7 @@ private fun FolderChevron(expanded: Boolean) {
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
-            .size(16.dp)
+            .size(TreeChevronSize)
             .graphicsLayer { rotationZ = rotation }
     )
 }
