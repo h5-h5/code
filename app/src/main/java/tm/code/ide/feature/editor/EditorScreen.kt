@@ -96,26 +96,25 @@ fun EditorScreen(
         buildVisibleTree(projectFiles, expandedDirs, extraDirs)
     }
 
+    fun captureDirtyBuffer(): Pair<String, String>? {
+        val current = activeFile ?: return null
+        val text = editorHolder[0]?.text?.toString() ?: return null
+        if (buffers[current.path] == text) return null
+        buffers[current.path] = text
+        return current.path to text
+    }
+
     fun persistCurrentBuffer() {
-        val current = activeFile ?: return
-        val editor = editorHolder[0] ?: return
-        val text = editor.text.toString()
-        if (buffers[current.path] != text) {
-            buffers[current.path] = text
-            scope.launch(Dispatchers.IO) {
-                projectStore.saveFile(projectId, current.path, text)
-            }
+        val (path, text) = captureDirtyBuffer() ?: return
+        scope.launch(Dispatchers.IO) {
+            projectStore.saveFile(projectId, path, text)
         }
     }
 
     DisposableEffect(projectId, activeFile?.path) {
         onDispose {
-            val current = activeFile ?: return@onDispose
-            val text = editorHolder[0]?.text?.toString() ?: return@onDispose
-            if (buffers[current.path] != text) {
-                buffers[current.path] = text
-                projectStore.saveFile(projectId, current.path, text)
-            }
+            val (path, text) = captureDirtyBuffer() ?: return@onDispose
+            projectStore.saveFile(projectId, path, text)
         }
     }
 

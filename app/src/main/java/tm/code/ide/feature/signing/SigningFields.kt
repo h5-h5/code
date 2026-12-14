@@ -21,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -40,6 +38,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tm.code.ide.R
+import tm.code.ide.ui.components.expressiveTextFieldColors
 import tm.code.ide.ui.theme.CodeMonoBodyLarge
 
 @Composable
@@ -164,7 +163,7 @@ internal fun SigningTextField(
         ),
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
-        colors = signingFieldColors()
+        colors = expressiveTextFieldColors()
     )
 }
 
@@ -209,24 +208,6 @@ internal fun SigningPasswordField(
         },
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
-        colors = signingFieldColors()
-    )
-}
-
-@Composable
-private fun signingFieldColors() = MaterialTheme.colorScheme.let { colors ->
-    TextFieldDefaults.colors(
-        focusedContainerColor = colors.surfaceContainerHigh,
-        unfocusedContainerColor = colors.surfaceContainerHigh,
-        focusedIndicatorColor = Color.Transparent,
-        unfocusedIndicatorColor = Color.Transparent,
-        disabledIndicatorColor = Color.Transparent,
-        focusedLabelColor = colors.primary,
-        unfocusedLabelColor = colors.onSurfaceVariant,
-        focusedTextColor = colors.onSurface,
-        unfocusedTextColor = colors.onSurface,
-        focusedTrailingIconColor = colors.onSurfaceVariant,
-        unfocusedTrailingIconColor = colors.onSurfaceVariant,
-        cursorColor = colors.primary
+        colors = expressiveTextFieldColors()
     )
 }

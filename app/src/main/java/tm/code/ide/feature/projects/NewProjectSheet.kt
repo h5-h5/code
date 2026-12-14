@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -33,12 +32,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tm.code.ide.R
 import tm.code.ide.ui.components.ExpressivePrimaryButton
+import tm.code.ide.ui.components.expressiveTextFieldColors
 import tm.code.ide.ui.theme.CodeMonoBodyLarge
 
 @Composable
@@ -170,8 +169,6 @@ private fun TonalInputField(
     label: String,
     mono: Boolean
 ) {
-    val colors = MaterialTheme.colorScheme
-
     TextField(
         value = value,
         onValueChange = onValueChange,
@@ -180,18 +177,7 @@ private fun TonalInputField(
         textStyle = if (mono) CodeMonoBodyLarge else MaterialTheme.typography.bodyLarge,
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = colors.surfaceContainerHigh,
-            unfocusedContainerColor = colors.surfaceContainerHigh,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            disabledIndicatorColor = Color.Transparent,
-            focusedLabelColor = colors.primary,
-            unfocusedLabelColor = colors.onSurfaceVariant,
-            focusedTextColor = colors.onSurface,
-            unfocusedTextColor = colors.onSurface,
-            cursorColor = colors.primary
-        )
+        colors = expressiveTextFieldColors()
     )
 }
 

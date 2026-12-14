@@ -19,7 +19,8 @@ data class LoadedProjectWorkspace(
 
 class LocalProjectStore(context: Context) {
 
-    private val rootDir = File(context.applicationContext.filesDir, "projects")
+    private val appContext = context.applicationContext
+    private val rootDir = File(appContext.filesDir, "projects")
 
     fun listProjects(): List<ProjectItem> {
         if (!rootDir.exists()) return emptyList()
@@ -37,15 +38,15 @@ class LocalProjectStore(context: Context) {
         rootDir.mkdirs()
         val dirName = allocateDirectoryName(name)
         val projectDir = File(rootDir, dirName)
-        val generated = ProjectTemplateGenerator.generateFiles(name, packageName, visibility)
-
-        generated.forEach { (relativePath, content) ->
-            val target = File(projectDir, relativePath)
-            target.parentFile?.mkdirs()
-            target.writeText(content)
-        }
-
-        return readProjectSummary(projectDir, styleSeed = listProjects().size)
+        ProjectTemplateGenerator.writeProject(
+            assets = appContext.assets,
+            projectDir = projectDir,
+            appName = name,
+            packageName = packageName,
+            visibility = visibility
+        )
+        val count = rootDir.listFiles { file -> file.isDirectory }?.size ?: 1
+        return readProjectSummary(projectDir, styleSeed = (count - 1).coerceAtLeast(0))
     }
 
     fun loadWorkspace(projectId: String): LoadedProjectWorkspace {

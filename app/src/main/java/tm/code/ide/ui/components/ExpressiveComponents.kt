@@ -15,6 +15,8 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextFieldColors
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,5 +99,27 @@ fun ExpressiveTonalButton(
             contentColor = contentColor
         ),
         content = content
+    )
+}
+
+@Composable
+fun expressiveTextFieldColors(
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh
+): TextFieldColors {
+    val colors = MaterialTheme.colorScheme
+
+    return TextFieldDefaults.colors(
+        focusedContainerColor = containerColor,
+        unfocusedContainerColor = containerColor,
+        focusedIndicatorColor = Color.Transparent,
+        unfocusedIndicatorColor = Color.Transparent,
+        disabledIndicatorColor = Color.Transparent,
+        focusedLabelColor = colors.primary,
+        unfocusedLabelColor = colors.onSurfaceVariant,
+        focusedTextColor = colors.onSurface,
+        unfocusedTextColor = colors.onSurface,
+        focusedTrailingIconColor = colors.onSurfaceVariant,
+        unfocusedTrailingIconColor = colors.onSurfaceVariant,
+        cursorColor = colors.primary
     )
 }
