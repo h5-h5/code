@@ -4,29 +4,40 @@ import android.graphics.Typeface
 import android.view.ViewGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.res.ResourcesCompat
+import io.github.rosemoe.sora.event.ContentChangeEvent
+import io.github.rosemoe.sora.lang.EmptyLanguage
 import io.github.rosemoe.sora.langs.textmate.TextMateColorScheme
 import io.github.rosemoe.sora.langs.textmate.TextMateLanguage
 import io.github.rosemoe.sora.langs.textmate.registry.ThemeRegistry
 import io.github.rosemoe.sora.widget.CodeEditor
 import io.github.rosemoe.sora.widget.component.EditorAutoCompletion
 import io.github.rosemoe.sora.widget.getComponent
+import io.github.rosemoe.sora.widget.subscribeAlways
 import tm.code.ide.R
 
 @Composable
 fun SoraCodeEditor(
-    initialContent: String,
-    scopeName: String = TextMateSetup.KotlinScope,
+    fileKey: String,
+    content: String,
+    scopeName: String?,
+    onEditorReady: (CodeEditor) -> Unit,
+    onHistoryChange: (canUndo: Boolean, canRedo: Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val currentHistoryCallback by rememberUpdatedState(onHistoryChange)
     val monoTypeface = remember(context) {
         ResourcesCompat.getFont(context, R.font.jetbrains_mono) ?: Typeface.MONOSPACE
     }
+    val syncing = remember { booleanArrayOf(false) }
 
     val editor = remember(context) {
         TextMateSetup.ensureInitialized(context)
@@ -45,9 +56,29 @@ fun SoraCodeEditor(
             isScalable = true
             getComponent<EditorAutoCompletion>().isEnabled = false
             colorScheme = TextMateColorScheme.create(ThemeRegistry.getInstance())
-            setEditorLanguage(TextMateLanguage.create(scopeName, false))
-            setText(initialContent)
+            subscribeAlways<ContentChangeEvent> {
+                if (!syncing[0]) {
+                    currentHistoryCallback(canUndo(), canRedo())
+                }
+            }
         }
+    }
+
+    LaunchedEffect(editor) {
+        onEditorReady(editor)
+    }
+
+    LaunchedEffect(editor, fileKey, scopeName) {
+        syncing[0] = true
+        val language = if (scopeName != null) {
+            TextMateLanguage.create(scopeName, false)
+        } else {
+            EmptyLanguage()
+        }
+        editor.setEditorLanguage(language)
+        editor.setText(content)
+        syncing[0] = false
+        currentHistoryCallback(editor.canUndo(), editor.canRedo())
     }
 
     DisposableEffect(editor) {
