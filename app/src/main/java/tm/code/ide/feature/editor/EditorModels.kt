@@ -1,6 +1,9 @@
 package tm.code.ide.feature.editor
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+import tm.code.ide.R
+import tm.code.ide.ui.theme.CodeSemanticColors
 
 enum class EditorBuildAction {
     Default,
@@ -25,6 +28,19 @@ data class TreeNode(
     val depth: Int,
     val isExpanded: Boolean = false
 )
+
+internal fun resolveFileIcon(
+    fileName: String,
+    semantic: CodeSemanticColors,
+    fallbackTint: Color
+): Pair<Int, Color> = when {
+    fileName.endsWith(".gradle.kts") || fileName.endsWith(".gradle") -> R.drawable.ic_gradle to semantic.fileGradle
+    fileName.endsWith(".kt") || fileName.endsWith(".kts") -> R.drawable.ic_kotlin to semantic.fileKotlin
+    fileName.endsWith(".properties") -> R.drawable.ic_tune to semantic.fileConfig
+    fileName.endsWith(".xml") -> R.drawable.ic_code to semantic.fileXml
+    fileName.endsWith(".pro") -> R.drawable.ic_shield to semantic.fileRules
+    else -> R.drawable.ic_description to fallbackTint
+}
 
 internal fun defaultExpandedDirectories(packageName: String): Set<String> = setOf(
     "app",

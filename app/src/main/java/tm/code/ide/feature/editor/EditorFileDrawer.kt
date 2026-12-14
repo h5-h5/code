@@ -192,12 +192,7 @@ private fun TreeNodeRow(
     val (iconRes, iconTint) = when {
         node.isDirectory && node.isExpanded -> R.drawable.ic_folder_open to colors.primary
         node.isDirectory -> R.drawable.ic_folder to colors.onSurfaceVariant
-        node.name.endsWith(".gradle.kts") || node.name.endsWith(".gradle") -> R.drawable.ic_gradle to semantic.fileGradle
-        node.name.endsWith(".kt") || node.name.endsWith(".kts") -> R.drawable.ic_kotlin to semantic.fileKotlin
-        node.name.endsWith(".properties") -> R.drawable.ic_tune to semantic.fileConfig
-        node.name.endsWith(".xml") -> R.drawable.ic_code to semantic.fileXml
-        node.name.endsWith(".pro") -> R.drawable.ic_shield to semantic.fileRules
-        else -> R.drawable.ic_description to colors.onSurfaceVariant
+        else -> resolveFileIcon(node.name, semantic, colors.onSurfaceVariant)
     }
 
     Surface(

@@ -86,6 +86,17 @@ fun EditorScreen(
         scope.launch { drawerState.close() }
     }
 
+    fun closeTab(index: Int) {
+        if (openPaths.size <= 1 || index !in openPaths.indices) return
+        persistCurrentBuffer()
+        openPaths = openPaths.filterIndexed { i, _ -> i != index }
+        selectedIndex = when {
+            index < safeIndex -> safeIndex - 1
+            index == safeIndex -> (index - 1).coerceAtLeast(0)
+            else -> safeIndex
+        }
+    }
+
     BackHandler {
         if (drawerState.isOpen) {
             scope.launch { drawerState.close() }
@@ -159,7 +170,8 @@ fun EditorScreen(
                             persistCurrentBuffer()
                             selectedIndex = nextIndex
                         }
-                    }
+                    },
+                    onCloseTab = ::closeTab
                 )
             }
         ) { innerPadding ->
