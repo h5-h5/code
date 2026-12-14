@@ -1,5 +1,6 @@
 package tm.code.ide.feature.editor
 
+import android.view.inputmethod.InputMethodManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,6 +14,7 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +24,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import io.github.rosemoe.sora.widget.CodeEditor
 import kotlinx.coroutines.launch
 
@@ -35,6 +41,9 @@ fun EditorScreen(
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val view = LocalView.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val restoreIme = remember { booleanArrayOf(false) }
 
     var projectFiles by remember(projectName, packageName) {
         mutableStateOf(buildStarterProjectFiles(projectName, packageName))
@@ -74,6 +83,29 @@ fun EditorScreen(
     fun persistCurrentBuffer() {
         editorHolder[0]?.let { editor ->
             buffers[activeFile.path] = editor.text.toString()
+        }
+    }
+
+    fun openDrawer() {
+        val imeVisible = ViewCompat.getRootWindowInsets(view)
+            ?.isVisible(WindowInsetsCompat.Type.ime()) == true
+        restoreIme[0] = imeVisible
+        if (imeVisible) {
+            keyboardController?.hide()
+        }
+        scope.launch { drawerState.open() }
+    }
+
+    LaunchedEffect(drawerState.isClosed) {
+        if (drawerState.isClosed && restoreIme[0]) {
+            restoreIme[0] = false
+            editorHolder[0]?.let { editor ->
+                editor.post {
+                    editor.requestFocus()
+                    val imm = view.context.getSystemService(InputMethodManager::class.java)
+                    imm?.showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)
+                }
+            }
         }
     }
 
@@ -140,6 +172,7 @@ fun EditorScreen(
                     expandedDirs = expandedDirs + ancestorDirectories("$folderPath/_")
                 },
                 onBackToProjects = {
+                    restoreIme[0] = false
                     scope.launch {
                         drawerState.close()
                         onBack()
@@ -158,7 +191,7 @@ fun EditorScreen(
                     selectedIndex = safeIndex,
                     canUndo = canUndo,
                     canRedo = canRedo,
-                    onOpenDrawer = { scope.launch { drawerState.open() } },
+                    onOpenDrawer = ::openDrawer,
                     onUndo = {
                         editorHolder[0]?.let { editor ->
                             editor.undo()
@@ -204,7 +237,7 @@ fun EditorScreen(
 
                 EditorBottomBar(
                     isConfigOpen = activeFile.path == "build-settings.properties",
-                    onOpenFiles = { scope.launch { drawerState.open() } },
+                    onOpenFiles = ::openDrawer,
                     onOpenConfig = { openFile("build-settings.properties") },
                     onOpenSigning = onOpenSigning,
                     onBuildAction = onBuildAction,
