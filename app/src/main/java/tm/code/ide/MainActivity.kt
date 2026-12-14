@@ -21,13 +21,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.IntOffset
+import tm.code.ide.feature.editor.EditorScreen
 import tm.code.ide.feature.projects.ProjectsScreen
 import tm.code.ide.feature.signin.SignInScreen
 import tm.code.ide.ui.theme.CodeTheme
 
 private enum class AppDestination {
     SignIn,
-    Projects
+    Projects,
+    Editor
 }
 
 class MainActivity : ComponentActivity() {
@@ -50,6 +52,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun CodeApp() {
     var destination by rememberSaveable { mutableStateOf(AppDestination.SignIn) }
+    var activeProjectName by rememberSaveable { mutableStateOf("NoteFlow") }
+    var activeProjectPackage by rememberSaveable { mutableStateOf("tm.code.noteflow") }
     val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
@@ -67,7 +71,18 @@ private fun CodeApp() {
             AppDestination.SignIn -> SignInScreen(
                 onSignedIn = { destination = AppDestination.Projects }
             )
-            AppDestination.Projects -> ProjectsScreen()
+            AppDestination.Projects -> ProjectsScreen(
+                onOpenProject = { project ->
+                    activeProjectName = project.name
+                    activeProjectPackage = project.packageName
+                    destination = AppDestination.Editor
+                }
+            )
+            AppDestination.Editor -> EditorScreen(
+                projectName = activeProjectName,
+                packageName = activeProjectPackage,
+                onBack = { destination = AppDestination.Projects }
+            )
         }
     }
 }

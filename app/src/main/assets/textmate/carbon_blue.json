@@ -1,0 +1,94 @@
+{
+  "name": "Carbon Blue",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#0C0E13",
+    "editor.foreground": "#E2E2E9",
+    "editor.lineHighlightBackground": "#191C22",
+    "editor.selectionBackground": "#284777",
+    "editorCursor.foreground": "#A8C7FA",
+    "editorLineNumber.foreground": "#5E6470",
+    "editorLineNumber.activeForeground": "#A8C7FA",
+    "editorGutter.background": "#0C0E13",
+    "editorIndentGuide.background": "#272A31",
+    "editorIndentGuide.activeBackground": "#43474E",
+    "editorBracketMatch.background": "#284777",
+    "editorBracketMatch.border": "#A8C7FA"
+  },
+  "tokenColors": [
+    {
+      "scope": [
+        "comment",
+        "punctuation.definition.comment"
+      ],
+      "settings": {
+        "foreground": "#7A818E",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "keyword",
+        "storage.type",
+        "storage.modifier",
+        "keyword.control",
+        "keyword.operator.word"
+      ],
+      "settings": {
+        "foreground": "#D6B4FC"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.function",
+        "support.function",
+        "meta.function-call"
+      ],
+      "settings": {
+        "foreground": "#A8C7FA"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.type",
+        "entity.name.class",
+        "support.class",
+        "support.type",
+        "storage.type.annotation",
+        "punctuation.definition.annotation"
+      ],
+      "settings": {
+        "foreground": "#F5C97B"
+      }
+    },
+    {
+      "scope": [
+        "string",
+        "string.quoted"
+      ],
+      "settings": {
+        "foreground": "#9EE2B0"
+      }
+    },
+    {
+      "scope": [
+        "constant.numeric",
+        "constant.language",
+        "variable.other.property",
+        "variable.parameter"
+      ],
+      "settings": {
+        "foreground": "#8FD3F4"
+      }
+    },
+    {
+      "scope": [
+        "punctuation",
+        "keyword.operator"
+      ],
+      "settings": {
+        "foreground": "#C3C6CF"
+      }
+    }
+  ]
+}
