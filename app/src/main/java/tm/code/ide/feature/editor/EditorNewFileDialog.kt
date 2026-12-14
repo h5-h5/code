@@ -2,6 +2,7 @@
 
 package tm.code.ide.feature.editor
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -24,12 +25,14 @@ import tm.code.ide.R
 import tm.code.ide.ui.theme.CodeMonoBodyLarge
 
 @Composable
-internal fun NewFileDialog(
+internal fun CreateEntryDialog(
+    @StringRes titleRes: Int,
+    @StringRes hintRes: Int,
     onDismiss: () -> Unit,
     onCreate: (String) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
-    var fileName by remember { mutableStateOf("") }
+    var value by remember { mutableStateOf("") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -37,19 +40,19 @@ internal fun NewFileDialog(
         titleContentColor = colors.onSurface,
         title = {
             Text(
-                text = stringResource(R.string.editor_new_file_title),
+                text = stringResource(titleRes),
                 style = MaterialTheme.typography.headlineSmallEmphasized
             )
         },
         text = {
             TextField(
-                value = fileName,
-                onValueChange = { fileName = it },
+                value = value,
+                onValueChange = { value = it },
                 singleLine = true,
                 textStyle = CodeMonoBodyLarge,
                 placeholder = {
                     Text(
-                        text = stringResource(R.string.editor_new_file_hint),
+                        text = stringResource(hintRes),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 },
@@ -79,8 +82,8 @@ internal fun NewFileDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onCreate(fileName) },
-                enabled = fileName.isNotBlank(),
+                onClick = { onCreate(value) },
+                enabled = value.isNotBlank(),
                 shapes = ButtonDefaults.shapes()
             ) {
                 Text(

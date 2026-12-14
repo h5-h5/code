@@ -70,6 +70,12 @@ internal fun createNewProjectFile(rawName: String, packageName: String): EditorT
     )
 }
 
+internal fun createNewFolderPath(rawName: String, packageName: String): String {
+    val clean = rawName.trim().trim('/')
+    if (clean.isEmpty()) return "app/src/main/java/$packageName/untitled"
+    return if ('/' in clean) clean else "app/src/main/java/$packageName/$clean"
+}
+
 private class MutableFolder(val name: String, val path: String) {
     val folders = sortedMapOf<String, MutableFolder>()
     val files = sortedMapOf<String, EditorTabFile>()
@@ -77,19 +83,32 @@ private class MutableFolder(val name: String, val path: String) {
 
 internal fun buildVisibleTree(
     files: List<EditorTabFile>,
-    expandedDirs: Set<String>
+    expandedDirs: Set<String>,
+    extraDirectories: Set<String> = emptySet()
 ): List<TreeNode> {
     val root = MutableFolder("", "")
-    for (file in files) {
-        val segments = file.path.split('/').filter { it.isNotEmpty() }
+    fun ensureDir(segments: List<String>): MutableFolder {
         var cursor = root
         var builtPath = ""
-        for (i in 0 until segments.lastIndex) {
-            val seg = segments[i]
+        for (seg in segments) {
             builtPath = if (builtPath.isEmpty()) seg else "$builtPath/$seg"
             cursor = cursor.folders.getOrPut(seg) { MutableFolder(seg, builtPath) }
         }
-        cursor.files[segments.last()] = file
+        return cursor
+    }
+
+    for (dir in extraDirectories) {
+        val segments = dir.split('/').filter { it.isNotEmpty() }
+        if (segments.isNotEmpty()) {
+            ensureDir(segments)
+        }
+    }
+
+    for (file in files) {
+        val segments = file.path.split('/').filter { it.isNotEmpty() }
+        if (segments.isEmpty()) continue
+        val parent = ensureDir(segments.dropLast(1))
+        parent.files[segments.last()] = file
     }
 
     val result = mutableListOf<TreeNode>()

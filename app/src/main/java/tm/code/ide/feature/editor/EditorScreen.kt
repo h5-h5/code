@@ -50,6 +50,9 @@ fun EditorScreen(
     var expandedDirs by remember(projectName, packageName) {
         mutableStateOf(defaultExpandedDirectories(packageName))
     }
+    var extraDirs by remember(projectName, packageName) {
+        mutableStateOf(emptySet<String>())
+    }
     val buffers = remember(projectName, packageName) {
         projectFiles.associate { it.path to it.content }.toMutableMap()
     }
@@ -64,8 +67,8 @@ fun EditorScreen(
     }
     val safeIndex = selectedIndex.coerceIn(0, openTabs.lastIndex)
     val activeFile = openTabs[safeIndex]
-    val treeNodes = remember(projectFiles, expandedDirs) {
-        buildVisibleTree(projectFiles, expandedDirs)
+    val treeNodes = remember(projectFiles, expandedDirs, extraDirs) {
+        buildVisibleTree(projectFiles, expandedDirs, extraDirs)
     }
 
     fun persistCurrentBuffer() {
@@ -130,6 +133,11 @@ fun EditorScreen(
                         expandedDirs = expandedDirs + ancestorDirectories(created.path)
                     }
                     openFile(created.path)
+                },
+                onCreateFolder = { rawName ->
+                    val folderPath = createNewFolderPath(rawName, packageName)
+                    extraDirs = extraDirs + folderPath
+                    expandedDirs = expandedDirs + ancestorDirectories("$folderPath/_")
                 },
                 onBackToProjects = {
                     scope.launch {

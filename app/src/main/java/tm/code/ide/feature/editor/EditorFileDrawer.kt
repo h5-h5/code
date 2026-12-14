@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,6 +47,11 @@ private val TreeRowStartPadding = 10.dp
 private val TreeIndentStep = 16.dp
 private val TreeChevronSize = 16.dp
 
+private enum class CreateDialogMode {
+    File,
+    Folder
+}
+
 @Composable
 internal fun EditorFileDrawerSheet(
     projectName: String,
@@ -56,10 +61,11 @@ internal fun EditorFileDrawerSheet(
     onToggleDirectory: (String) -> Unit,
     onSelectFile: (String) -> Unit,
     onCreateFile: (String) -> Unit,
+    onCreateFolder: (String) -> Unit,
     onBackToProjects: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
-    var showNewFileDialog by remember { mutableStateOf(false) }
+    var dialogMode by remember { mutableStateOf<CreateDialogMode?>(null) }
     val guideColor = colors.outlineVariant.copy(alpha = 0.35f)
 
     ModalDrawerSheet(
@@ -70,8 +76,7 @@ internal fun EditorFileDrawerSheet(
         DrawerHeader(
             projectName = projectName,
             packageName = packageName,
-            onBackToProjects = onBackToProjects,
-            onNewFileClick = { showNewFileDialog = true }
+            onBackToProjects = onBackToProjects
         )
 
         HorizontalDivider(color = colors.surfaceContainerHigh)
@@ -79,7 +84,7 @@ internal fun EditorFileDrawerSheet(
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(),
+                .weight(1f),
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
@@ -103,16 +108,35 @@ internal fun EditorFileDrawerSheet(
                 )
             }
         }
+
+        HorizontalDivider(color = colors.surfaceContainerHigh)
+
+        DrawerActionFooter(
+            onNewFileClick = { dialogMode = CreateDialogMode.File },
+            onNewFolderClick = { dialogMode = CreateDialogMode.Folder }
+        )
     }
 
-    if (showNewFileDialog) {
-        NewFileDialog(
-            onDismiss = { showNewFileDialog = false },
+    when (dialogMode) {
+        CreateDialogMode.File -> CreateEntryDialog(
+            titleRes = R.string.editor_new_file_title,
+            hintRes = R.string.editor_new_file_hint,
+            onDismiss = { dialogMode = null },
             onCreate = { fileName ->
-                showNewFileDialog = false
+                dialogMode = null
                 onCreateFile(fileName)
             }
         )
+        CreateDialogMode.Folder -> CreateEntryDialog(
+            titleRes = R.string.editor_new_folder_title,
+            hintRes = R.string.editor_new_folder_hint,
+            onDismiss = { dialogMode = null },
+            onCreate = { folderName ->
+                dialogMode = null
+                onCreateFolder(folderName)
+            }
+        )
+        null -> Unit
     }
 }
 
@@ -120,15 +144,14 @@ internal fun EditorFileDrawerSheet(
 private fun DrawerHeader(
     projectName: String,
     packageName: String,
-    onBackToProjects: () -> Unit,
-    onNewFileClick: () -> Unit
+    onBackToProjects: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+            .padding(start = 8.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -163,15 +186,43 @@ private fun DrawerHeader(
                 overflow = TextOverflow.Ellipsis
             )
         }
+    }
+}
 
+@Composable
+private fun DrawerActionFooter(
+    onNewFileClick: () -> Unit,
+    onNewFolderClick: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         IconButton(
             onClick = onNewFileClick,
             shapes = IconButtonDefaults.shapes()
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_add),
+                painter = painterResource(R.drawable.ic_note_add),
                 contentDescription = null,
-                tint = colors.primary,
+                tint = colors.onSurfaceVariant,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        IconButton(
+            onClick = onNewFolderClick,
+            shapes = IconButtonDefaults.shapes()
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_create_new_folder),
+                contentDescription = null,
+                tint = colors.onSurfaceVariant,
                 modifier = Modifier.size(22.dp)
             )
         }
